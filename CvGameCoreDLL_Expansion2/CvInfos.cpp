@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -5252,26 +5252,34 @@ bool CvFeatureInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 	if (MOD_API_UNIFIED_YIELDS) {
 		kUtility.Initialize2DArray(m_ppiTechYieldChanges, iNumTechs, iNumYields);
 
-		std::string strKey = "Features - TechYieldChanges";
-		Database::Results* pResults = kUtility.GetResults(strKey);
-		if(pResults == NULL)
+		// This optional table is not present in every stock BNW schema.
+		if(kUtility.TableExists("Feature_TechYieldChanges"))
 		{
-			pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Technologies.ID as TechID, Yield from Feature_TechYieldChanges inner join Yields on YieldType = Yields.Type inner join Technologies on TechType = Technologies.Type where FeatureType = ?");
-		}
+			std::string strKey = "Features - TechYieldChanges";
+			Database::Results* pResults = kUtility.GetResults(strKey);
+			if(pResults == NULL)
+			{
+				pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Technologies.ID as TechID, Yield from Feature_TechYieldChanges inner join Yields on YieldType = Yields.Type inner join Technologies on TechType = Technologies.Type where FeatureType = ?");
+			}
 
-		pResults->Bind(1, szFeatureType, strlen(szFeatureType), false);
+			if(pResults != NULL)
+			{
+				pResults->Bind(1, szFeatureType, strlen(szFeatureType), false);
 
-		while(pResults->Step())
-		{
-			const int yield_idx = pResults->GetInt(0);
-			CvAssert(yield_idx > -1);
+				while(pResults->Step())
+				{
+					const int yield_idx = pResults->GetInt(0);
+					CvAssert(yield_idx > -1);
 
-			const int tech_idx = pResults->GetInt(1);
-			CvAssert(tech_idx > -1);
+					const int tech_idx = pResults->GetInt(1);
+					CvAssert(tech_idx > -1);
 
-			const int yield = pResults->GetInt(2);
+					const int yield = pResults->GetInt(2);
 
-			m_ppiTechYieldChanges[tech_idx][yield_idx] = yield;
+					m_ppiTechYieldChanges[tech_idx][yield_idx] = yield;
+				}
+				pResults->Reset();
+			}
 		}
 	}
 #endif
@@ -5638,26 +5646,34 @@ bool CvTerrainInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 	if (MOD_API_UNIFIED_YIELDS) {
 		kUtility.Initialize2DArray(m_ppiTechYieldChanges, iNumTechs, iNumYields);
 
-		std::string strKey = "Terrains - TechYieldChanges";
-		Database::Results* pResults = kUtility.GetResults(strKey);
-		if(pResults == NULL)
+		// This optional table is not present in every stock BNW schema.
+		if(kUtility.TableExists("Terrain_TechYieldChanges"))
 		{
-			pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Technologies.ID as TechID, Yield from Terrain_TechYieldChanges inner join Yields on YieldType = Yields.Type inner join Technologies on TechType = Technologies.Type where TerrainType = ?");
-		}
+			std::string strKey = "Terrains - TechYieldChanges";
+			Database::Results* pResults = kUtility.GetResults(strKey);
+			if(pResults == NULL)
+			{
+				pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Technologies.ID as TechID, Yield from Terrain_TechYieldChanges inner join Yields on YieldType = Yields.Type inner join Technologies on TechType = Technologies.Type where TerrainType = ?");
+			}
 
-		pResults->Bind(1, szTerrainType, strlen(szTerrainType), false);
+			if(pResults != NULL)
+			{
+				pResults->Bind(1, szTerrainType, strlen(szTerrainType), false);
 
-		while(pResults->Step())
-		{
-			const int yield_idx = pResults->GetInt(0);
-			CvAssert(yield_idx > -1);
+				while(pResults->Step())
+				{
+					const int yield_idx = pResults->GetInt(0);
+					CvAssert(yield_idx > -1);
 
-			const int tech_idx = pResults->GetInt(1);
-			CvAssert(tech_idx > -1);
+					const int tech_idx = pResults->GetInt(1);
+					CvAssert(tech_idx > -1);
 
-			const int yield = pResults->GetInt(2);
+					const int yield = pResults->GetInt(2);
 
-			m_ppiTechYieldChanges[tech_idx][yield_idx] = yield;
+					m_ppiTechYieldChanges[tech_idx][yield_idx] = yield;
+				}
+				pResults->Reset();
+			}
 		}
 	}
 #endif
