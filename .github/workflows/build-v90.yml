@@ -45,11 +45,26 @@ jobs:
               Get-ChildItem -LiteralPath (Join-Path $root "VCExpress") -ErrorAction SilentlyContinue | Select-Object Mode, Name, Length
               throw "VCExpress\setup.exe was not found on the mounted Visual Studio 2008 Express SP1 ISO."
             }
-            Write-Host "Visual C++ Express installer: $setup"
-            $p = Start-Process -FilePath $setup -ArgumentList "/q /norestart" -Wait -PassThru
-            if ($p.ExitCode -notin @(0, 3010)) {
-              throw "Visual C++ 2008 Express SP1 installation failed with exit code $($p.ExitCode)."
+            $vcDir = Join-Path $root "VCExpress"
+            Write-Host "VCExpress installer directory:"
+            Get-ChildItem -LiteralPath $vcDir | Select-Object Mode, Name, Length
+            $autorun = Join-Path $vcDir "autorun.exe"
+            foreach ($exe in @($setup, $autorun)) {
+              if (Test-Path $exe) {
+                Write-Host "File: $exe"
+                (Get-Item $exe).VersionInfo | Format-List FileDescription, FileVersion, ProductVersion, OriginalFilename
+                Get-AuthenticodeSignature $exe | Format-List Status, StatusMessage, SignerCertificate
+              }
             }
+            Write-Host "Probe setup.exe help switch"
+            $help = Start-Process -FilePath $setup -ArgumentList "/?" -Wait -PassThru -NoNewWindow
+            Write-Host "setup.exe /? exit code: $($help.ExitCode)"
+            Write-Host "Probe autorun.exe help switch"
+            if (Test-Path $autorun) {
+              $autoHelp = Start-Process -FilePath $autorun -ArgumentList "/?" -Wait -PassThru -NoNewWindow
+              Write-Host "autorun.exe /? exit code: $($autoHelp.ExitCode)"
+            }
+            throw "Installer diagnostics complete; inspect the files and help results before selecting the unattended install command."
           }
           finally {
             Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue
