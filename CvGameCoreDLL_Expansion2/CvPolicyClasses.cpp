@@ -553,9 +553,11 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 #if defined(MOD_API_UNIFIED_YIELDS) && defined(MOD_API_PLOT_YIELDS)
 	//PlotYieldChanges
-	if (MOD_API_UNIFIED_YIELDS && MOD_API_PLOT_YIELDS && kUtility.TableExists("Policy_PlotYieldChanges"))
+	if (MOD_API_UNIFIED_YIELDS && MOD_API_PLOT_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiPlotYieldChanges, "Plots", "Yields");
+		if(kUtility.TableExists("Policy_PlotYieldChanges"))
+		{
 
 		std::string strKey("Policy_PlotYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -577,14 +579,17 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiPlotYieldChanges[PlotID][YieldID] = yield;
 			}
 		}
+		}
 	}
 #endif
 
 #if defined(MOD_API_UNIFIED_YIELDS)
 	//FeatureYieldChanges
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_FeatureYieldChanges"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiFeatureYieldChanges, "Features", "Yields");
+		if(kUtility.TableExists("Policy_FeatureYieldChanges"))
+		{
 
 		std::string strKey("Policy_FeatureYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -606,12 +611,15 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiFeatureYieldChanges[FeatureID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	//CityYieldFromUnimprovedFeature
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_CityYieldFromUnimprovedFeature"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiCityYieldFromUnimprovedFeature, "Features", "Yields");
+		if(kUtility.TableExists("Policy_CityYieldFromUnimprovedFeature"))
+		{
 
 		std::string strKey("Policy_CityYieldFromUnimprovedFeature");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -633,12 +641,15 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiCityYieldFromUnimprovedFeature[FeatureID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	//UnimprovedFeatureYieldChanges
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_UnimprovedFeatureYieldChanges"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiUnimprovedFeatureYieldChanges, "Features", "Yields");
+		if(kUtility.TableExists("Policy_UnimprovedFeatureYieldChanges"))
+		{
 
 		std::string strKey("Policy_UnimprovedFeatureYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -660,12 +671,15 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiUnimprovedFeatureYieldChanges[FeatureID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	//ResourceYieldChanges
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_ResourceYieldChanges"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiResourceYieldChanges, "Resources", "Yields");
+		if(kUtility.TableExists("Policy_ResourceYieldChanges"))
+		{
 
 		std::string strKey("Policy_ResourceYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -687,12 +701,15 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiResourceYieldChanges[ResourceID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	//TerrainYieldChanges
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_TerrainYieldChanges"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiTerrainYieldChanges, "Terrains", "Yields");
+		if(kUtility.TableExists("Policy_TerrainYieldChanges"))
+		{
 
 		std::string strKey("Policy_TerrainYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -714,12 +731,15 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiTerrainYieldChanges[TerrainID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	//TradeRouteYieldChange
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_TradeRouteYieldChange"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiTradeRouteYieldChange, "Domains", "Yields");
+		if(kUtility.TableExists("Policy_TradeRouteYieldChange"))
+		{
 
 		std::string strKey("Policy_TradeRouteYieldChange");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -741,12 +761,15 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiTradeRouteYieldChange[DomainID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	//SpecialistYieldChanges
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_SpecialistYieldChanges"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiSpecialistYieldChanges, "Specialists", "Yields");
+		if(kUtility.TableExists("Policy_SpecialistYieldChanges"))
+		{
 
 		std::string strKey("Policy_SpecialistYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -768,12 +791,15 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiSpecialistYieldChanges[SpecialistID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	//GreatPersonExpendedYield
-	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_GreatPersonExpendedYield"))
+	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiGreatPersonExpendedYield, "GreatPersons", "Yields");
+		if(kUtility.TableExists("Policy_GreatPersonExpendedYield"))
+		{
 
 		std::string strKey("Policy_GreatPersonExpendedYield");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -4874,6 +4900,7 @@ int PolicyHelpers::GetNumFreePolicies(PolicyBranchTypes eBranch)
 			{
 				iFreePolicies = pkEntry->GetSecondAdopterFreePolicies();
 			}
+		}
 		}
 	}
 
