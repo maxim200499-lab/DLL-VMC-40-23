@@ -414,6 +414,7 @@ int CustomMods::getOption(string sOption, int defValue) {
 			{
 				CUSTOMLOG("EVENTS_DIPLO_MODIFIERS disabled: DiploModifiers table is not present.");
 				m_options["EVENTS_DIPLO_MODIFIERS"] = 0;
+				m_bEVENTS_DIPLO_MODIFIERS = false;
 			}
 		}
 
