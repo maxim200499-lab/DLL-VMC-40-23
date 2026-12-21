@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -831,6 +831,8 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 	//ImprovementYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiImprovementYieldChanges, "Improvements", "Yields");
+			if(kUtility.TableExists("Belief_ImprovementYieldChanges") && m_ppiImprovementYieldChanges != NULL)
+			{
 
 		std::string strKey("Belief_ImprovementYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -839,7 +841,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Improvements.ID as ImprovementID, Yields.ID as YieldID, Yield from Belief_ImprovementYieldChanges inner join Improvements on Improvements.Type = ImprovementType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -849,11 +853,15 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiImprovementYieldChanges[ImprovementID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 
 	//BuildingClassYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiBuildingClassYieldChanges, "BuildingClasses", "Yields");
+			if(kUtility.TableExists("Belief_BuildingClassYieldChanges") && m_ppiBuildingClassYieldChanges != NULL)
+			{
 
 		std::string strKey("Belief_BuildingClassYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -862,7 +870,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select BuildingClasses.ID as BuildingClassID, Yields.ID as YieldID, YieldChange from Belief_BuildingClassYieldChanges inner join BuildingClasses on BuildingClasses.Type = BuildingClassType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -872,11 +882,15 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiBuildingClassYieldChanges[BuildingClassID][iYieldID] = iYieldChange;
 		}
-	}
+				}
+				}
+}
 
 	//FeatureYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppaiFeatureYieldChange, "Features", "Yields");
+			if(kUtility.TableExists("Belief_FeatureYieldChanges") && m_ppaiFeatureYieldChange != NULL)
+			{
 
 		std::string strKey("Belief_FeatureYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -885,7 +899,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Belief_FeatureYieldChanges inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -895,12 +911,16 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppaiFeatureYieldChange[FeatureID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 
 #if defined(MOD_API_UNIFIED_YIELDS)
 	//CityYieldFromUnimprovedFeature
 	if (MOD_API_UNIFIED_YIELDS) {
 		kUtility.Initialize2DArray(m_ppiCityYieldFromUnimprovedFeature, "Features", "Yields");
+			if(kUtility.TableExists("Belief_CityYieldFromUnimprovedFeature") && m_ppiCityYieldFromUnimprovedFeature != NULL)
+			{
 
 		std::string strKey("Belief_CityYieldFromUnimprovedFeature");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -909,7 +929,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Belief_CityYieldFromUnimprovedFeature inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -919,11 +941,15 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiCityYieldFromUnimprovedFeature[FeatureID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 
 	//UnimprovedFeatureYieldChanges
 	if (MOD_API_UNIFIED_YIELDS) {
 		kUtility.Initialize2DArray(m_ppiUnimprovedFeatureYieldChanges, "Features", "Yields");
+			if(kUtility.TableExists("Belief_UnimprovedFeatureYieldChanges") && m_ppiUnimprovedFeatureYieldChanges != NULL)
+			{
 
 		std::string strKey("Belief_UnimprovedFeatureYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -932,7 +958,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Belief_UnimprovedFeatureYieldChanges inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -942,12 +970,16 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiUnimprovedFeatureYieldChanges[FeatureID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 #endif
 
 	//ResourceYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppaiResourceYieldChange, "Resources", "Yields");
+			if(kUtility.TableExists("Belief_ResourceYieldChanges") && m_ppaiResourceYieldChange != NULL)
+			{
 
 		std::string strKey("Belief_ResourceYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -956,7 +988,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Resources.ID as ResourceID, Yields.ID as YieldID, Yield from Belief_ResourceYieldChanges inner join Resources on Resources.Type = ResourceType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -966,11 +1000,15 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppaiResourceYieldChange[ResourceID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 
 	//TerrainYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppaiTerrainYieldChange, "Terrains", "Yields");
+			if(kUtility.TableExists("Belief_TerrainYieldChanges") && m_ppaiTerrainYieldChange != NULL)
+			{
 
 		std::string strKey("Belief_TerrainYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -979,7 +1017,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Terrains.ID as TerrainID, Yields.ID as YieldID, Yield from Belief_TerrainYieldChanges inner join Terrains on Terrains.Type = TerrainType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -989,12 +1029,16 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppaiTerrainYieldChange[TerrainID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 	
 #if defined(MOD_API_UNIFIED_YIELDS)
 	//TradeRouteYieldChange
 	if (MOD_API_UNIFIED_YIELDS) {
 		kUtility.Initialize2DArray(m_ppiTradeRouteYieldChange, "Domains", "Yields");
+			if(kUtility.TableExists("Belief_TradeRouteYieldChange") && m_ppiTradeRouteYieldChange != NULL)
+			{
 
 		std::string strKey("Belief_TradeRouteYieldChange");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1003,7 +1047,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Domains.ID as DomainID, Yields.ID as YieldID, Yield from Belief_TradeRouteYieldChange inner join Domains on Domains.Type = DomainType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -1013,11 +1059,15 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiTradeRouteYieldChange[DomainID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 	
 	//SpecialistYieldChanges
 	if (MOD_API_UNIFIED_YIELDS) {
 		kUtility.Initialize2DArray(m_ppiSpecialistYieldChange, "Specialists", "Yields");
+			if(kUtility.TableExists("Belief_SpecialistYieldChanges") && m_ppiSpecialistYieldChange != NULL)
+			{
 
 		std::string strKey("Belief_SpecialistYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1026,7 +1076,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Specialists.ID as SpecialistID, Yields.ID as YieldID, Yield from Belief_SpecialistYieldChanges inner join Specialists on Specialists.Type = SpecialistType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -1036,11 +1088,15 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiSpecialistYieldChange[SpecialistID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 	
 	//GreatPersonExpendedYield
 	if (MOD_API_UNIFIED_YIELDS) {
 		kUtility.Initialize2DArray(m_ppiGreatPersonExpendedYield, "GreatPersons", "Yields");
+			if(kUtility.TableExists("Belief_GreatPersonExpendedYield") && m_ppiGreatPersonExpendedYield != NULL)
+			{
 
 		std::string strKey("Belief_GreatPersonExpendedYield");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1049,7 +1105,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select GreatPersons.ID as GreatPersonID, Yields.ID as YieldID, Yield from Belief_GreatPersonExpendedYield inner join GreatPersons on GreatPersons.Type = GreatPersonType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -1059,7 +1117,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiGreatPersonExpendedYield[GreatPersonID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 	
 	kUtility.PopulateArrayByValue(m_piGoldenAgeGreatPersonRateModifier, "GreatPersons", "Belief_GoldenAgeGreatPersonRateModifier", "GreatPersonType", "BeliefType", szBeliefType, "Modifier");
 	kUtility.SetYields(m_piCapitalYieldChange, "Belief_CapitalYieldChanges", "BeliefType", szBeliefType);
@@ -1074,6 +1134,8 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 	//PlotYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiPlotYieldChange, "Plots", "Yields");
+			if(kUtility.TableExists("Belief_PlotYieldChanges") && m_ppiPlotYieldChange != NULL)
+			{
 
 		std::string strKey("Belief_PlotYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1082,7 +1144,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Plots.ID as PlotID, Yields.ID as YieldID, Yield from Belief_PlotYieldChanges inner join Plots on Plots.Type = PlotType inner join Yields on Yields.Type = YieldType where BeliefType = ?");
 		}
 
-		pResults->Bind(1, szBeliefType);
+						if(pResults != NULL)
+				{
+pResults->Bind(1, szBeliefType);
 
 		while(pResults->Step())
 		{
@@ -1092,7 +1156,9 @@ bool CvBeliefEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 			m_ppiPlotYieldChange[PlotID][YieldID] = yield;
 		}
-	}
+				}
+				}
+}
 #endif
 
 	return true;
