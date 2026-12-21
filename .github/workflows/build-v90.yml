@@ -40,15 +40,13 @@ jobs:
             $root = $driveLetter + [string]::Concat(':', [char]92)
             Write-Host "Mounted ISO root: $root"
             Get-ChildItem -LiteralPath $root | Select-Object Mode, Name, Length
-            $setup = Get-ChildItem -LiteralPath $root -Filter "setup.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-            if (!$setup) {
-              $executables = Get-ChildItem -LiteralPath $root -Filter "*.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 30 -ExpandProperty FullName
-              Write-Host "Executables found in ISO:"
-              $executables | ForEach-Object { Write-Host $_ }
-              throw "setup.exe was not found anywhere on the mounted Visual Studio 2008 Express SP1 ISO."
+            $setup = Join-Path $root "VCExpress\setup.exe"
+            if (!(Test-Path $setup)) {
+              Get-ChildItem -LiteralPath (Join-Path $root "VCExpress") -ErrorAction SilentlyContinue | Select-Object Mode, Name, Length
+              throw "VCExpress\setup.exe was not found on the mounted Visual Studio 2008 Express SP1 ISO."
             }
-            Write-Host "Installer found: $($setup.FullName)"
-            $p = Start-Process -FilePath $setup.FullName -ArgumentList "/q /norestart" -Wait -PassThru
+            Write-Host "Visual C++ Express installer: $setup"
+            $p = Start-Process -FilePath $setup -ArgumentList "/q /norestart" -Wait -PassThru
             if ($p.ExitCode -notin @(0, 3010)) {
               throw "Visual C++ 2008 Express SP1 installation failed with exit code $($p.ExitCode)."
             }
