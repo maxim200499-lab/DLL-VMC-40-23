@@ -1,0 +1,101 @@
+name: DLL-VMC build with VC90
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ci/v90-build
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Visual C++ 2008 Express
+        shell: pwsh
+        run: |
+          choco install visualcplusplusexpress2008 --version=9.0.20140916 -y --no-progress --execution-timeout=3600
+          if ($LASTEXITCODE -notin @(0, 3010)) {
+            throw "Visual C++ 2008 Express installation failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Install Visual Studio 2008 SP1
+        shell: pwsh
+        run: |
+          $iso = Join-Path $env:RUNNER_TEMP "VS2008SP1ENUX1512962.iso"
+          $url = "https://download.microsoft.com/download/a/3/7/a371b6d1-fc5e-44f7-914c-cb452b4043a9/VS2008SP1ENUX1512962.iso"
+          Invoke-WebRequest -Uri $url -OutFile $iso -UseBasicParsing
+          if (!(Test-Path $iso) -or (Get-Item $iso).Length -lt 700MB) {
+            throw "The Visual Studio 2008 SP1 ISO download is incomplete."
+          }
+          $image = Mount-DiskImage -ImagePath $iso -PassThru
+          try {
+            $drive = ($image | Get-Volume).DriveLetter + ":"
+            $setup = Join-Path $drive "setup.exe"
+            if (!(Test-Path $setup)) {
+              throw "setup.exe was not found on the mounted Visual Studio 2008 SP1 ISO."
+            }
+            $p = Start-Process -FilePath $setup -ArgumentList "/q /norestart" -Wait -PassThru
+            if ($p.ExitCode -notin @(0, 3010)) {
+              throw "Visual Studio 2008 SP1 installation failed with exit code $($p.ExitCode)."
+            }
+          }
+          finally {
+            Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue
+          }
+
+      - name: Install Visual C++ 2010 Express (MSBuild v4 targets)
+        shell: pwsh
+        run: |
+          choco install vcexpress2010 --version=0.1.0.20140915 -y --no-progress --execution-timeout=3600
+          if ($LASTEXITCODE -notin @(0, 3010)) {
+            throw "Visual C++ 2010 Express installation failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Verify the VC90 toolchain and MSBuild targets
+        shell: pwsh
+        run: |
+          $vc90 = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio 9.0\VC\bin\cl.exe"
+          $targets = Join-Path ${env:ProgramFiles(x86)} "MSBuild\Microsoft.Cpp\v4.0"
+          $v90props = Join-Path $targets "Platforms\Win32\PlatformToolsets\v90\Toolset.props"
+          $legacyMsbuild = Join-Path $env:WINDIR "Microsoft.NET\Framework\v4.0.30319\MSBuild.exe"
+          Write-Host "VC90 compiler: $vc90"
+          Write-Host "VS2010 C++ targets: $targets"
+          Write-Host "VC90 toolset props: $v90props"
+          Write-Host "MSBuild 4.0: $legacyMsbuild"
+          if (!(Test-Path $vc90)) { throw "VC90 compiler is missing." }
+          if (!(Test-Path $v90props)) { throw "VS2010 v90 platform toolset targets are missing." }
+          if (!(Test-Path $legacyMsbuild)) { throw "MSBuild 4.0 was not found." }
+          & $vc90 /Bv
+          if ($LASTEXITCODE -ne 0) { throw "VC90 compiler verification failed." }
+
+      - name: Build DLL using the matching VC90 toolchain
+        shell: pwsh
+        run: |
+          $msbuild = Join-Path $env:WINDIR "Microsoft.NET\Framework\v4.0.30319\MSBuild.exe"
+          $project = "CvGameCoreDLL_Expansion2\CvGameCoreDLL_Expansion2.vs2010.vcxproj"
+          $targets = Join-Path ${env:ProgramFiles(x86)} "MSBuild\Microsoft.Cpp\v4.0"
+          $solutionDir = (Get-Location).Path + "\"
+          & $msbuild $project /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v90 "/p:VCTargetsPath=$targets\" "/p:SolutionDir=$solutionDir" /v:minimal
+          if ($LASTEXITCODE -ne 0) {
+            throw "VC90 build failed with exit code $LASTEXITCODE."
+          }
+          $dll = "BuildOutput\VS2010_ModWin32\CvGameCore_Expansion2.dll"
+          if (!(Test-Path $dll)) { throw "Build finished without producing $dll." }
+          Write-Host "Built DLL: $dll"
+          Write-Host "Size: $((Get-Item $dll).Length) bytes"
+
+      - name: Upload VC90 DLL
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DLL-VMC-VC90-baseline
+          path: BuildOutput\VS2010_ModWin32\CvGameCore_Expansion2.dll
+          if-no-files-found: error
+          retention-days: 14
