@@ -419,7 +419,15 @@ bool CvDllDatabaseUtility::PrefetchGameData()
 	PrefetchCollection(GC.getResolutionInfo(), "Resolutions");
 
 #if defined(MOD_API_ACHIEVEMENTS) || defined(ACHIEVEMENT_HACKS)
-	PrefetchCollection(GC.getAchievementInfo(), "Achievements");
+	// Achievements is an optional VMC extension. The compile-time macro is
+	// defined whenever the API is compiled, so inspect the schema first.
+	Database::Results kAchievementsTable;
+	if(DB.Execute(kAchievementsTable,
+		"SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = 'Achievements' LIMIT 1")
+		&& kAchievementsTable.Step())
+	{
+		PrefetchCollection(GC.getAchievementInfo(), "Achievements");
+	}
 #endif
 
 	//Copy flavors into string array
