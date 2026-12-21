@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -23,6 +23,24 @@
 // include after all other headers
 #include "LintFree.h"
 
+#include <stdarg.h>
+
+// Temporary diagnostics for CvArea initialization during 40+23 map loading.
+static void Log40x23Area(const char* szFormat, ...)
+{
+	FILogFile* pLog = LOGFILEMGR.GetLog("40-23-init.log", FILogFile::kDontTimeStamp);
+	if(pLog == NULL)
+		return;
+
+	char szMessage[768];
+	va_list args;
+	va_start(args, szFormat);
+	vsprintf_s(szMessage, sizeof(szMessage), args);
+	va_end(args);
+	pLog->Msg("%s", szMessage);
+}
+
+
 // Public Functions...
 //	--------------------------------------------------------------------------------
 CvArea::CvArea()
@@ -43,19 +61,13 @@ CvArea::~CvArea()
 //	--------------------------------------------------------------------------------
 void CvArea::init(int iID, bool bWater)
 {
-	//--------------------------------
-	// Init saved data
+	Log40x23Area("CvArea::init entered this=%p id=%d water=%d", this, iID, bWater ? 1 : 0);
+	Log40x23Area("CvArea::init calling reset this=%p id=%d", this, iID);
 	reset(iID, bWater);
-
-	//--------------------------------
-	// Init non-saved data
-
-	//--------------------------------
-	// Init other game data
+	Log40x23Area("CvArea::init reset complete this=%p id=%d", this, iID);
+	Log40x23Area("CvArea::init SUCCESS this=%p id=%d", this, iID);
 }
 
-
-//	--------------------------------------------------------------------------------
 void CvArea::uninit()
 {
 	SAFE_DELETE_ARRAY(m_paiNumResources);
@@ -68,11 +80,13 @@ void CvArea::uninit()
 // Initializes data members that are serialized.
 void CvArea::reset(int iID, bool bWater, bool bConstructorCall)
 {
+	Log40x23Area("CvArea::reset entered this=%p id=%d water=%d constructor=%d resourcesPtr=%p improvementsPtr=%p",
+		this, iID, bWater ? 1 : 0, bConstructorCall ? 1 : 0, m_paiNumResources, m_paiNumImprovements);
 	int iI, iJ;
 
-	//--------------------------------
-	// Uninit class
+	Log40x23Area("CvArea::reset uninit begin this=%p", this);
 	uninit();
+	Log40x23Area("CvArea::reset uninit complete this=%p", this);
 
 	m_iID = iID;
 	m_iNumTiles = 0;
@@ -101,44 +115,39 @@ void CvArea::reset(int iID, bool bWater, bool bConstructorCall)
 	}
 
 	for(iI = 0; iI < REALLY_MAX_TEAMS; iI++)
-	{
 		m_aiNumRevealedTiles[iI] = 0;
-	}
 
 	for(iI = 0; iI < REALLY_MAX_PLAYERS; iI++)
-	{
 		m_aTargetCities[iI].reset();
-	}
 
 	for(iI = 0; iI < REALLY_MAX_PLAYERS; iI++)
-	{
 		for(iJ = 0; iJ < NUM_YIELD_TYPES; iJ++)
-		{
 			m_aaiYieldRateModifier[iI][iJ] = 0;
-		}
-	}
+
+	Log40x23Area("CvArea::reset scalar/player arrays complete this=%p constructor=%d", this, bConstructorCall ? 1 : 0);
 
 	if(!bConstructorCall)
 	{
 		CvAssertMsg((0 < GC.getNumResourceInfos()) && "GC.getNumResourceInfos() is not greater than zero but an array is being allocated in CvArea::reset", "GC.getNumResourceInfos() is not greater than zero but an array is being allocated in CvArea::reset");
 		int numRIs = GC.getNumResourceInfos();
+		Log40x23Area("CvArea::reset resource allocation begin this=%p count=%d", this, numRIs);
 		m_paiNumResources = FNEW(int[numRIs], c_eCiv5GameplayDLL, 0);
+		Log40x23Area("CvArea::reset resource allocation complete this=%p ptr=%p", this, m_paiNumResources);
 		for(iI = 0; iI < numRIs; iI++)
-		{
 			m_paiNumResources[iI] = 0;
-		}
 
 		CvAssertMsg((0 < GC.getNumImprovementInfos()) && "GC.getNumImprovementInfos() is not greater than zero but an array is being allocated in CvArea::reset", "GC.getNumImprovementInfos() is not greater than zero but an array is being allocated in CvArea::reset");
 		int numIIs = GC.getNumImprovementInfos();
+		Log40x23Area("CvArea::reset improvement allocation begin this=%p count=%d", this, numIIs);
 		m_paiNumImprovements = FNEW(int[numIIs], c_eCiv5GameplayDLL, 0);
+		Log40x23Area("CvArea::reset improvement allocation complete this=%p ptr=%p", this, m_paiNumImprovements);
 		for(iI = 0; iI < numIIs; iI++)
-		{
 			m_paiNumImprovements[iI] = 0;
-		}
+		Log40x23Area("CvArea::reset dynamic arrays initialized this=%p resources=%d improvements=%d", this, numRIs, numIIs);
 	}
+	Log40x23Area("CvArea::reset SUCCESS this=%p id=%d", this, iID);
 }
 
-//	--------------------------------------------------------------------------------
 void CvArea::SetID(int iID)
 {
 	m_iID = iID;
