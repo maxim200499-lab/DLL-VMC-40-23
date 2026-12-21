@@ -28,12 +28,27 @@ jobs:
           }
           $image = Mount-DiskImage -ImagePath $iso -PassThru
           try {
-            $drive = ($image | Get-Volume).DriveLetter + ":"
-            $setup = Join-Path $drive "setup.exe"
-            if (!(Test-Path $setup)) {
-              throw "setup.exe was not found on the mounted Visual Studio 2008 Express SP1 ISO."
+            $volumes = @($image | Get-Volume)
+            $volumes | Format-Table DriveLetter, FileSystemLabel, FileSystem, Size -AutoSize
+            $driveLetter = ($volumes | Where-Object { $_.DriveLetter } | Select-Object -First 1 -ExpandProperty DriveLetter)
+            if (!$driveLetter) {
+              $disk = Get-DiskImage -ImagePath $iso | Get-Disk
+              $partition = $disk | Get-Partition | Where-Object { $_.Type -ne "Reserved" } | Select-Object -First 1
+              $partition | Set-Partition -NewDriveLetter R
+              $driveLetter = "R"
             }
-            $p = Start-Process -FilePath $setup -ArgumentList "/q /norestart" -Wait -PassThru
+            $root = $driveLetter + [string]::Concat(':', [char]92)
+            Write-Host "Mounted ISO root: $root"
+            Get-ChildItem -LiteralPath $root | Select-Object Mode, Name, Length
+            $setup = Get-ChildItem -LiteralPath $root -Filter "setup.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (!$setup) {
+              $executables = Get-ChildItem -LiteralPath $root -Filter "*.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 30 -ExpandProperty FullName
+              Write-Host "Executables found in ISO:"
+              $executables | ForEach-Object { Write-Host $_ }
+              throw "setup.exe was not found anywhere on the mounted Visual Studio 2008 Express SP1 ISO."
+            }
+            Write-Host "Installer found: $($setup.FullName)"
+            $p = Start-Process -FilePath $setup.FullName -ArgumentList "/q /norestart" -Wait -PassThru
             if ($p.ExitCode -notin @(0, 3010)) {
               throw "Visual C++ 2008 Express SP1 installation failed with exit code $($p.ExitCode)."
             }
@@ -61,7 +76,7 @@ jobs:
         run: |
           $vc90 = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio 9.0\VC\bin\cl.exe"
           $targets = Join-Path ${env:ProgramFiles(x86)} "MSBuild\Microsoft.Cpp\v4.0"
-          $v90props = Join-Path $targets "Platforms\Win32\PlatformToolsets\v90\Toolset.props"
+          $v90props = Join-Path $targets "Platforms\Win32\PlatformToolsets\v90\Microsoft.Cpp.Win32.v90.props"
           $legacyMsbuild = Join-Path $env:WINDIR "Microsoft.NET\Framework\v4.0.30319\MSBuild.exe"
           Write-Host "VC90 compiler: $vc90"
           Write-Host "VS2010 C++ targets: $targets"
