@@ -48,27 +48,36 @@ jobs:
             $vcDir = Join-Path $root "VCExpress"
             Write-Host "VCExpress installer directory:"
             Get-ChildItem -LiteralPath $vcDir | Select-Object Mode, Name, Length
-            $autorun = Join-Path $vcDir "autorun.exe"
-            foreach ($exe in @($setup, $autorun)) {
-              if (Test-Path $exe) {
-                Write-Host "File: $exe"
-                (Get-Item $exe).VersionInfo | Format-List FileDescription, FileVersion, ProductVersion, OriginalFilename
-                Get-AuthenticodeSignature $exe | Format-List Status, StatusMessage, SignerCertificate
-              }
+            Write-Host "VCExpress setup and payload files:"
+            Get-ChildItem -LiteralPath $vcDir -File -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.Extension -in @(".msi", ".msp", ".sdb", ".dat", ".exe") } |
+              Select-Object -First 100 -ExpandProperty FullName
+            $log = Join-Path $env:RUNNER_TEMP "vc2008-express-install.log"
+            Write-Host "Starting Visual C++ Express setup in basic unattended mode. Log: $log"
+            $p = Start-Process -FilePath $setup -ArgumentList "/qb /norestart /log $log" -Wait -PassThru
+            Write-Host "VCExpress setup exit code: $($p.ExitCode)"
+            if (Test-Path $log) {
+              Write-Host "Visual C++ Express setup log (tail):"
+              Get-Content -LiteralPath $log -Tail 160
+            } else {
+              Write-Warning "Visual C++ Express setup did not create the expected log file."
             }
-            Write-Host "Probe setup.exe help switch"
-            $help = Start-Process -FilePath $setup -ArgumentList "/?" -Wait -PassThru -NoNewWindow
-            Write-Host "setup.exe /? exit code: $($help.ExitCode)"
-            Write-Host "Probe autorun.exe help switch"
-            if (Test-Path $autorun) {
-              $autoHelp = Start-Process -FilePath $autorun -ArgumentList "/?" -Wait -PassThru -NoNewWindow
-              Write-Host "autorun.exe /? exit code: $($autoHelp.ExitCode)"
+            if ($p.ExitCode -notin @(0, 3010)) {
+              throw "Visual C++ 2008 Express SP1 installation failed with exit code $($p.ExitCode)."
             }
-            throw "Installer diagnostics complete; inspect the files and help results before selecting the unattended install command."
           }
           finally {
             Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue
           }
+
+      - name: Upload VC2008 installer diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VC2008-installer-diagnostics
+          path: ${{ runner.temp }}\\vc2008-express-install.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Install Visual C++ 2010 Express (MSBuild v4 targets)
         shell: pwsh
