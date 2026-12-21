@@ -574,7 +574,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS && MOD_API_PLOT_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiPlotYieldChanges, "Plots", "Yields");
-		if(kUtility.TableExists("Policy_PlotYieldChanges") && m_ppiPlotYieldChanges != NULL)if(kUtility.TableExists("Policy_PlotYieldChanges"))
+		if(kUtility.TableExists("Policy_PlotYieldChanges") && m_ppiPlotYieldChanges != NULL)
 		{
 
 		std::string strKey("Policy_PlotYieldChanges");
@@ -606,7 +606,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiFeatureYieldChanges, "Features", "Yields");
-		if(kUtility.TableExists("Policy_FeatureYieldChanges") && m_ppiFeatureYieldChanges != NULL)if(kUtility.TableExists("Policy_FeatureYieldChanges"))
+		if(kUtility.TableExists("Policy_FeatureYieldChanges") && m_ppiFeatureYieldChanges != NULL)
 		{
 
 		std::string strKey("Policy_FeatureYieldChanges");
@@ -636,7 +636,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiCityYieldFromUnimprovedFeature, "Features", "Yields");
-		if(kUtility.TableExists("Policy_CityYieldFromUnimprovedFeature") && m_ppiCityYieldFromUnimprovedFeature != NULL)if(kUtility.TableExists("Policy_CityYieldFromUnimprovedFeature"))
+		if(kUtility.TableExists("Policy_CityYieldFromUnimprovedFeature") && m_ppiCityYieldFromUnimprovedFeature != NULL)
 		{
 
 		std::string strKey("Policy_CityYieldFromUnimprovedFeature");
@@ -666,7 +666,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiUnimprovedFeatureYieldChanges, "Features", "Yields");
-		if(kUtility.TableExists("Policy_UnimprovedFeatureYieldChanges") && m_ppiUnimprovedFeatureYieldChanges != NULL)if(kUtility.TableExists("Policy_UnimprovedFeatureYieldChanges"))
+		if(kUtility.TableExists("Policy_UnimprovedFeatureYieldChanges") && m_ppiUnimprovedFeatureYieldChanges != NULL)
 		{
 
 		std::string strKey("Policy_UnimprovedFeatureYieldChanges");
@@ -696,7 +696,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiResourceYieldChanges, "Resources", "Yields");
-		if(kUtility.TableExists("Policy_ResourceYieldChanges") && m_ppiResourceYieldChanges != NULL)if(kUtility.TableExists("Policy_ResourceYieldChanges"))
+		if(kUtility.TableExists("Policy_ResourceYieldChanges") && m_ppiResourceYieldChanges != NULL)
 		{
 
 		std::string strKey("Policy_ResourceYieldChanges");
@@ -726,7 +726,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiTerrainYieldChanges, "Terrains", "Yields");
-		if(kUtility.TableExists("Policy_TerrainYieldChanges") && m_ppiTerrainYieldChanges != NULL)if(kUtility.TableExists("Policy_TerrainYieldChanges"))
+		if(kUtility.TableExists("Policy_TerrainYieldChanges") && m_ppiTerrainYieldChanges != NULL)
 		{
 
 		std::string strKey("Policy_TerrainYieldChanges");
@@ -756,7 +756,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiTradeRouteYieldChange, "Domains", "Yields");
-		if(kUtility.TableExists("Policy_TradeRouteYieldChange") && m_ppiTradeRouteYieldChange != NULL)if(kUtility.TableExists("Policy_TradeRouteYieldChange"))
+		if(kUtility.TableExists("Policy_TradeRouteYieldChange") && m_ppiTradeRouteYieldChange != NULL)
 		{
 
 		std::string strKey("Policy_TradeRouteYieldChange");
@@ -786,7 +786,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiSpecialistYieldChanges, "Specialists", "Yields");
-		if(kUtility.TableExists("Policy_SpecialistYieldChanges") && m_ppiSpecialistYieldChanges != NULL)if(kUtility.TableExists("Policy_SpecialistYieldChanges"))
+		if(kUtility.TableExists("Policy_SpecialistYieldChanges") && m_ppiSpecialistYieldChanges != NULL)
 		{
 
 		std::string strKey("Policy_SpecialistYieldChanges");
@@ -816,7 +816,7 @@ pResults->Bind(1, szPolicyType);
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiGreatPersonExpendedYield, "GreatPersons", "Yields");
-		if(kUtility.TableExists("Policy_GreatPersonExpendedYield") && m_ppiGreatPersonExpendedYield != NULL)if(kUtility.TableExists("Policy_GreatPersonExpendedYield"))
+		if(kUtility.TableExists("Policy_GreatPersonExpendedYield") && m_ppiGreatPersonExpendedYield != NULL)
 		{
 
 		std::string strKey("Policy_GreatPersonExpendedYield");
