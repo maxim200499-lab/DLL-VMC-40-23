@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -270,6 +270,18 @@ bool CvDatabaseUtility::SetYields(int*& pYieldsArray,
 {
 	return PopulateArrayByValue(pYieldsArray, "Yields", szTableName,
 	                            "YieldType", szFilterColumn, szFilterValue, "Yield");
+}
+//------------------------------------------------------------------------------
+bool CvDatabaseUtility::TableExists(const char* szTableName)
+{
+	if(szTableName == NULL || szTableName[0] == 0)
+		return false;
+
+	char szSQL[512] = {0};
+	sprintf_s(szSQL, "SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = '%s' LIMIT 1", szTableName);
+
+	Database::Results kResults;
+	return DB.Execute(kResults, szSQL) && kResults.Step();
 }
 //------------------------------------------------------------------------------
 int CvDatabaseUtility::MaxRows(const char* szTableName)
