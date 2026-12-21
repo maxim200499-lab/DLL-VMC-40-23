@@ -53,12 +53,13 @@ jobs:
         run: |
           msbuild CvGameCoreDLL.vs2015.sln /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v90 /v:minimal
 
-      - name: Build with installed VS2022 toolset (compatibility probe)
+      - name: Build with VS2019 v142 toolset (compatibility probe)
         if: steps.original.outcome == 'failure'
         id: modern
         shell: pwsh
         run: |
-          msbuild CvGameCoreDLL.vs2015.sln /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v143 /v:minimal
+          $env:CL = "/D_SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS"
+          msbuild CvGameCoreDLL.vs2015.sln /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v142 /v:minimal
 
       - name: Upload DLL
         if: success() && (steps.original.outcome == 'success' || steps.modern.outcome == 'success')
