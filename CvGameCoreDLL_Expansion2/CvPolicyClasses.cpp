@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -553,7 +553,7 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 
 #if defined(MOD_API_UNIFIED_YIELDS) && defined(MOD_API_PLOT_YIELDS)
 	//PlotYieldChanges
-	if (MOD_API_UNIFIED_YIELDS && MOD_API_PLOT_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && MOD_API_PLOT_YIELDS && kUtility.TableExists("Policy_PlotYieldChanges"))
 	{
 		kUtility.Initialize2DArray(m_ppiPlotYieldChanges, "Plots", "Yields");
 
@@ -564,22 +564,25 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Plots.ID as PlotID, Yields.ID as YieldID, Yield from Policy_PlotYieldChanges inner join Plots on Plots.Type = PlotType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int PlotID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiPlotYieldChanges[PlotID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int PlotID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiPlotYieldChanges[PlotID][YieldID] = yield;
+			}
 		}
 	}
 #endif
 
 #if defined(MOD_API_UNIFIED_YIELDS)
 	//FeatureYieldChanges
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_FeatureYieldChanges"))
 	{
 		kUtility.Initialize2DArray(m_ppiFeatureYieldChanges, "Features", "Yields");
 
@@ -590,20 +593,23 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Policy_FeatureYieldChanges inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int FeatureID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiFeatureYieldChanges[FeatureID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int FeatureID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiFeatureYieldChanges[FeatureID][YieldID] = yield;
+			}
 		}
 	}
 	
 	//CityYieldFromUnimprovedFeature
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_CityYieldFromUnimprovedFeature"))
 	{
 		kUtility.Initialize2DArray(m_ppiCityYieldFromUnimprovedFeature, "Features", "Yields");
 
@@ -614,20 +620,23 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Policy_CityYieldFromUnimprovedFeature inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int FeatureID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiCityYieldFromUnimprovedFeature[FeatureID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int FeatureID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiCityYieldFromUnimprovedFeature[FeatureID][YieldID] = yield;
+			}
 		}
 	}
 	
 	//UnimprovedFeatureYieldChanges
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_UnimprovedFeatureYieldChanges"))
 	{
 		kUtility.Initialize2DArray(m_ppiUnimprovedFeatureYieldChanges, "Features", "Yields");
 
@@ -638,20 +647,23 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Policy_UnimprovedFeatureYieldChanges inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int FeatureID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiUnimprovedFeatureYieldChanges[FeatureID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int FeatureID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiUnimprovedFeatureYieldChanges[FeatureID][YieldID] = yield;
+			}
 		}
 	}
 	
 	//ResourceYieldChanges
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_ResourceYieldChanges"))
 	{
 		kUtility.Initialize2DArray(m_ppiResourceYieldChanges, "Resources", "Yields");
 
@@ -662,20 +674,23 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Resources.ID as ResourceID, Yields.ID as YieldID, Yield from Policy_ResourceYieldChanges inner join Resources on Resources.Type = ResourceType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int ResourceID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiResourceYieldChanges[ResourceID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int ResourceID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiResourceYieldChanges[ResourceID][YieldID] = yield;
+			}
 		}
 	}
 	
 	//TerrainYieldChanges
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_TerrainYieldChanges"))
 	{
 		kUtility.Initialize2DArray(m_ppiTerrainYieldChanges, "Terrains", "Yields");
 
@@ -686,20 +701,23 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Terrains.ID as TerrainID, Yields.ID as YieldID, Yield from Policy_TerrainYieldChanges inner join Terrains on Terrains.Type = TerrainType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int TerrainID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiTerrainYieldChanges[TerrainID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int TerrainID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiTerrainYieldChanges[TerrainID][YieldID] = yield;
+			}
 		}
 	}
 	
 	//TradeRouteYieldChange
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_TradeRouteYieldChange"))
 	{
 		kUtility.Initialize2DArray(m_ppiTradeRouteYieldChange, "Domains", "Yields");
 
@@ -710,20 +728,23 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Domains.ID as DomainID, Yields.ID as YieldID, Yield from Policy_TradeRouteYieldChange inner join Domains on Domains.Type = DomainType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int DomainID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiTradeRouteYieldChange[DomainID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int DomainID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiTradeRouteYieldChange[DomainID][YieldID] = yield;
+			}
 		}
 	}
 	
 	//SpecialistYieldChanges
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_SpecialistYieldChanges"))
 	{
 		kUtility.Initialize2DArray(m_ppiSpecialistYieldChanges, "Specialists", "Yields");
 
@@ -734,20 +755,23 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select Specialists.ID as SpecialistID, Yields.ID as YieldID, Yield from Policy_SpecialistYieldChanges inner join Specialists on Specialists.Type = SpecialistType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int SpecialistID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiSpecialistYieldChanges[SpecialistID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int SpecialistID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiSpecialistYieldChanges[SpecialistID][YieldID] = yield;
+			}
 		}
 	}
 	
 	//GreatPersonExpendedYield
-	if (MOD_API_UNIFIED_YIELDS)
+	if (MOD_API_UNIFIED_YIELDS && kUtility.TableExists("Policy_GreatPersonExpendedYield"))
 	{
 		kUtility.Initialize2DArray(m_ppiGreatPersonExpendedYield, "GreatPersons", "Yields");
 
@@ -758,15 +782,18 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 			pResults = kUtility.PrepareResults(strKey, "select GreatPersons.ID as GreatPersonID, Yields.ID as YieldID, Yield from Policy_GreatPersonExpendedYield inner join GreatPersons on GreatPersons.Type = GreatPersonType inner join Yields on Yields.Type = YieldType where PolicyType = ?");
 		}
 
-		pResults->Bind(1, szPolicyType);
-
-		while(pResults->Step())
+		if(pResults != NULL)
 		{
-			const int GreatPersonID = pResults->GetInt(0);
-			const int YieldID = pResults->GetInt(1);
-			const int yield = pResults->GetInt(2);
-
-			m_ppiGreatPersonExpendedYield[GreatPersonID][YieldID] = yield;
+			pResults->Bind(1, szPolicyType);
+	
+			while(pResults->Step())
+			{
+				const int GreatPersonID = pResults->GetInt(0);
+				const int YieldID = pResults->GetInt(1);
+				const int yield = pResults->GetInt(2);
+	
+				m_ppiGreatPersonExpendedYield[GreatPersonID][YieldID] = yield;
+			}
 		}
 	}
 	
