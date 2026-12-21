@@ -1550,9 +1550,13 @@ void CvMap::calculateAreas()
 			pArea->init(pArea->GetID(), pLoopPlot->isWater());
 			Log40x23Map("CvMap::calculateAreas area init complete plot=%d areaId=%d", iI, pArea->GetID());
 
+			Log40x23Map("CvMap::calculateAreas SetMountains begin plot=%d areaId=%d mountain=%d", iI, pArea->GetID(), pLoopPlot->isMountain() ? 1 : 0);
 			pArea->SetMountains(pLoopPlot->isMountain());
+			Log40x23Map("CvMap::calculateAreas SetMountains complete plot=%d areaId=%d", iI, pArea->GetID());
 			iArea = pArea->GetID();
+			Log40x23Map("CvMap::calculateAreas setArea begin plot=%d x=%d y=%d areaId=%d water=%d resource=%d improvement=%d owner=%d landmass=%d", iI, pLoopPlot->getX(), pLoopPlot->getY(), iArea, pLoopPlot->isWater() ? 1 : 0, (int)pLoopPlot->getResourceType(), (int)pLoopPlot->getImprovementType(), (int)pLoopPlot->getOwner(), pLoopPlot->getLandmass());
 			pLoopPlot->setArea(iArea);
+			Log40x23Map("CvMap::calculateAreas setArea complete plot=%d areaId=%d", iI, iArea);
 			Log40x23Map("CvMap::calculateAreas start flood fill plot=%d areaId=%d", iI, iArea);
 
 			GC.getAreaFinder().GeneratePath(pLoopPlot->getX(), pLoopPlot->getY(), -1, -1, iArea);
