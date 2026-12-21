@@ -25,9 +25,9 @@ jobs:
       - name: Verify the VC9 compiler and build environment
         shell: pwsh
         run: |
-          $vcDir = "\${{ steps.vc9.outputs.vc-dir }}"
-          $sdkDir = "\${{ steps.vc9.outputs.sdk-dir }}"
-          $msbuild = "\${{ steps.vc9.outputs.msbuild }}"
+          $vcDir = "${{ steps.vc9.outputs.vc-dir }}"
+          $sdkDir = "${{ steps.vc9.outputs.sdk-dir }}"
+          $msbuild = "${{ steps.vc9.outputs.msbuild }}"
           $cl = Join-Path $vcDir "bin\cl.exe"
           Write-Host "VC9 compiler: $cl"
           Write-Host "Windows SDK: $sdkDir"
@@ -40,7 +40,7 @@ jobs:
       - name: Rebuild DLL-VMC solution with VC9 SP1
         shell: pwsh
         run: |
-          $msbuild = "\${{ steps.vc9.outputs.msbuild }}"
+          $msbuild = "${{ steps.vc9.outputs.msbuild }}"
           $solution = "CvGameCoreDLL.vs2015.sln"
           & $msbuild $solution /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v90 /v:minimal "/flp:logfile=vc9-build.log;verbosity=normal"
           if ($LASTEXITCODE -ne 0) {
