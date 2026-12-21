@@ -2218,6 +2218,9 @@ int CvPolicyEntry::GetGreatPersonExpendedYield(int i, int j) const
 	CvAssertMsg(i > -1, "Index out of bounds");
 	CvAssertMsg(j < NUM_YIELD_TYPES, "Index out of bounds");
 	CvAssertMsg(j > -1, "Index out of bounds");
+	// The GreatPersons table is an optional VMC extension, absent in stock BNW.
+	if(m_ppiGreatPersonExpendedYield == NULL)
+		return 0;
 	return m_ppiGreatPersonExpendedYield[i][j];
 }
 
