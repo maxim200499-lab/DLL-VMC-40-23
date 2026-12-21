@@ -17,33 +17,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Visual C++ 2008 Express
+      - name: Install Visual C++ 2008 Express SP1
         shell: pwsh
         run: |
-          choco install visualcplusplusexpress2008 --version=9.0.20140916 -y --no-progress --execution-timeout=3600
-          if ($LASTEXITCODE -notin @(0, 3010)) {
-            throw "Visual C++ 2008 Express installation failed with exit code $LASTEXITCODE"
-          }
-
-      - name: Install Visual Studio 2008 SP1
-        shell: pwsh
-        run: |
-          $iso = Join-Path $env:RUNNER_TEMP "VS2008SP1ENUX1512962.iso"
-          $url = "https://download.microsoft.com/download/a/3/7/a371b6d1-fc5e-44f7-914c-cb452b4043a9/VS2008SP1ENUX1512962.iso"
+          $iso = Join-Path $env:RUNNER_TEMP "VS2008ExpressWithSP1ENUX1504728.iso"
+          $url = "https://download.microsoft.com/download/E/8/E/E8EEB394-7F42-4963-A2D8-29559B738298/VS2008ExpressWithSP1ENUX1504728.iso"
           Invoke-WebRequest -Uri $url -OutFile $iso -UseBasicParsing
           if (!(Test-Path $iso) -or (Get-Item $iso).Length -lt 700MB) {
-            throw "The Visual Studio 2008 SP1 ISO download is incomplete."
+            throw "The official Visual Studio 2008 Express SP1 ISO download is incomplete."
           }
           $image = Mount-DiskImage -ImagePath $iso -PassThru
           try {
             $drive = ($image | Get-Volume).DriveLetter + ":"
             $setup = Join-Path $drive "setup.exe"
             if (!(Test-Path $setup)) {
-              throw "setup.exe was not found on the mounted Visual Studio 2008 SP1 ISO."
+              throw "setup.exe was not found on the mounted Visual Studio 2008 Express SP1 ISO."
             }
             $p = Start-Process -FilePath $setup -ArgumentList "/q /norestart" -Wait -PassThru
             if ($p.ExitCode -notin @(0, 3010)) {
-              throw "Visual Studio 2008 SP1 installation failed with exit code $($p.ExitCode)."
+              throw "Visual C++ 2008 Express SP1 installation failed with exit code $($p.ExitCode)."
             }
           }
           finally {
@@ -53,9 +45,15 @@ jobs:
       - name: Install Visual C++ 2010 Express (MSBuild v4 targets)
         shell: pwsh
         run: |
-          choco install vcexpress2010 --version=0.1.0.20140915 -y --no-progress --execution-timeout=3600
-          if ($LASTEXITCODE -notin @(0, 3010)) {
-            throw "Visual C++ 2010 Express installation failed with exit code $LASTEXITCODE"
+          $installer = Join-Path $env:RUNNER_TEMP "vc_web.exe"
+          $url = "https://download.microsoft.com/download/1/D/9/1D9A6C0E-FC89-43EE-9658-B9F0E3A76983/vc_web.exe"
+          Invoke-WebRequest -Uri $url -OutFile $installer -UseBasicParsing
+          if (!(Test-Path $installer) -or (Get-Item $installer).Length -lt 1MB) {
+            throw "The official Visual C++ 2010 Express installer download is incomplete."
+          }
+          $p = Start-Process -FilePath $installer -ArgumentList "/quiet /norestart" -Wait -PassThru
+          if ($p.ExitCode -notin @(0, 3010)) {
+            throw "Visual C++ 2010 Express installation failed with exit code $($p.ExitCode)."
           }
 
       - name: Verify the VC90 toolchain and MSBuild targets
