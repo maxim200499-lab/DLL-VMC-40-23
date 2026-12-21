@@ -1,4 +1,4 @@
-name: DLL-VMC build with VC90
+name: DLL-VMC build (VC9 SP1)
 
 on:
   workflow_dispatch:
@@ -11,126 +11,68 @@ permissions:
 
 jobs:
   build:
+    name: Build original DLL-VMC with VC9 SP1
     runs-on: windows-2022
     timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Visual C++ 2008 Express SP1
+      - name: Set up VC9 SP1 (v90)
+        id: vc9
+        uses: JohnsterID/vc9-toolset@48b240fe51f34b94ee1b48273967f67ad975030a
+
+      - name: Verify the VC9 compiler and build environment
         shell: pwsh
         run: |
-          $iso = Join-Path $env:RUNNER_TEMP "VS2008ExpressWithSP1ENUX1504728.iso"
-          $url = "https://download.microsoft.com/download/E/8/E/E8EEB394-7F42-4963-A2D8-29559B738298/VS2008ExpressWithSP1ENUX1504728.iso"
-          Invoke-WebRequest -Uri $url -OutFile $iso -UseBasicParsing
-          if (!(Test-Path $iso) -or (Get-Item $iso).Length -lt 700MB) {
-            throw "The official Visual Studio 2008 Express SP1 ISO download is incomplete."
-          }
-          $image = Mount-DiskImage -ImagePath $iso -PassThru
-          try {
-            $volumes = @($image | Get-Volume)
-            $volumes | Format-Table DriveLetter, FileSystemLabel, FileSystem, Size -AutoSize
-            $driveLetter = ($volumes | Where-Object { $_.DriveLetter } | Select-Object -First 1 -ExpandProperty DriveLetter)
-            if (!$driveLetter) {
-              $disk = Get-DiskImage -ImagePath $iso | Get-Disk
-              $partition = $disk | Get-Partition | Where-Object { $_.Type -ne "Reserved" } | Select-Object -First 1
-              $partition | Set-Partition -NewDriveLetter R
-              $driveLetter = "R"
-            }
-            $root = $driveLetter + [string]::Concat(':', [char]92)
-            Write-Host "Mounted ISO root: $root"
-            Get-ChildItem -LiteralPath $root | Select-Object Mode, Name, Length
-            $setup = Join-Path $root "VCExpress\setup.exe"
-            if (!(Test-Path $setup)) {
-              Get-ChildItem -LiteralPath (Join-Path $root "VCExpress") -ErrorAction SilentlyContinue | Select-Object Mode, Name, Length
-              throw "VCExpress\setup.exe was not found on the mounted Visual Studio 2008 Express SP1 ISO."
-            }
-            $vcDir = Join-Path $root "VCExpress"
-            Write-Host "VCExpress installer directory:"
-            Get-ChildItem -LiteralPath $vcDir | Select-Object Mode, Name, Length
-            Write-Host "VCExpress setup and payload files:"
-            Get-ChildItem -LiteralPath $vcDir -File -Recurse -ErrorAction SilentlyContinue |
-              Where-Object { $_.Extension -in @(".msi", ".msp", ".sdb", ".dat", ".exe") } |
-              Select-Object -First 100 -ExpandProperty FullName
-            $log = Join-Path $env:RUNNER_TEMP "vc2008-express-install.log"
-            Write-Host "Starting Visual C++ Express setup in basic unattended mode. Log: $log"
-            $p = Start-Process -FilePath $setup -ArgumentList "/qb /norestart /log $log" -Wait -PassThru
-            Write-Host "VCExpress setup exit code: $($p.ExitCode)"
-            if (Test-Path $log) {
-              Write-Host "Visual C++ Express setup log (tail):"
-              Get-Content -LiteralPath $log -Tail 160
-            } else {
-              Write-Warning "Visual C++ Express setup did not create the expected log file."
-            }
-            if ($p.ExitCode -notin @(0, 3010)) {
-              throw "Visual C++ 2008 Express SP1 installation failed with exit code $($p.ExitCode)."
-            }
-          }
-          finally {
-            Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue
-          }
+          $vcDir = "\${{ steps.vc9.outputs.vc-dir }}"
+          $sdkDir = "\${{ steps.vc9.outputs.sdk-dir }}"
+          $msbuild = "\${{ steps.vc9.outputs.msbuild }}"
+          $cl = Join-Path $vcDir "bin\cl.exe"
+          Write-Host "VC9 compiler: $cl"
+          Write-Host "Windows SDK: $sdkDir"
+          Write-Host "MSBuild: $msbuild"
+          if (!(Test-Path $cl)) { throw "VC9 compiler was not installed." }
+          if (!(Test-Path $msbuild)) { throw "MSBuild was not found." }
+          & $cl /Bv
+          if ($LASTEXITCODE -ne 0) { throw "VC9 compiler verification failed." }
 
-      - name: Upload VC2008 installer diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: VC2008-installer-diagnostics
-          path: ${{ runner.temp }}\\vc2008-express-install.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Install Visual C++ 2010 Express (MSBuild v4 targets)
+      - name: Rebuild DLL-VMC solution with VC9 SP1
         shell: pwsh
         run: |
-          $installer = Join-Path $env:RUNNER_TEMP "vc_web.exe"
-          $url = "https://download.microsoft.com/download/1/D/9/1D9A6C0E-FC89-43EE-9658-B9F0E3A76983/vc_web.exe"
-          Invoke-WebRequest -Uri $url -OutFile $installer -UseBasicParsing
-          if (!(Test-Path $installer) -or (Get-Item $installer).Length -lt 1MB) {
-            throw "The official Visual C++ 2010 Express installer download is incomplete."
-          }
-          $p = Start-Process -FilePath $installer -ArgumentList "/quiet /norestart" -Wait -PassThru
-          if ($p.ExitCode -notin @(0, 3010)) {
-            throw "Visual C++ 2010 Express installation failed with exit code $($p.ExitCode)."
-          }
-
-      - name: Verify the VC90 toolchain and MSBuild targets
-        shell: pwsh
-        run: |
-          $vc90 = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio 9.0\VC\bin\cl.exe"
-          $targets = Join-Path ${env:ProgramFiles(x86)} "MSBuild\Microsoft.Cpp\v4.0"
-          $v90props = Join-Path $targets "Platforms\Win32\PlatformToolsets\v90\Microsoft.Cpp.Win32.v90.props"
-          $legacyMsbuild = Join-Path $env:WINDIR "Microsoft.NET\Framework\v4.0.30319\MSBuild.exe"
-          Write-Host "VC90 compiler: $vc90"
-          Write-Host "VS2010 C++ targets: $targets"
-          Write-Host "VC90 toolset props: $v90props"
-          Write-Host "MSBuild 4.0: $legacyMsbuild"
-          if (!(Test-Path $vc90)) { throw "VC90 compiler is missing." }
-          if (!(Test-Path $v90props)) { throw "VS2010 v90 platform toolset targets are missing." }
-          if (!(Test-Path $legacyMsbuild)) { throw "MSBuild 4.0 was not found." }
-          & $vc90 /Bv
-          if ($LASTEXITCODE -ne 0) { throw "VC90 compiler verification failed." }
-
-      - name: Build DLL using the matching VC90 toolchain
-        shell: pwsh
-        run: |
-          $msbuild = Join-Path $env:WINDIR "Microsoft.NET\Framework\v4.0.30319\MSBuild.exe"
-          $project = "CvGameCoreDLL_Expansion2\CvGameCoreDLL_Expansion2.vs2010.vcxproj"
-          $targets = Join-Path ${env:ProgramFiles(x86)} "MSBuild\Microsoft.Cpp\v4.0"
-          $solutionDir = (Get-Location).Path + "\"
-          & $msbuild $project /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v90 "/p:VCTargetsPath=$targets\" "/p:SolutionDir=$solutionDir" /v:minimal
+          $msbuild = "\${{ steps.vc9.outputs.msbuild }}"
+          $solution = "CvGameCoreDLL.vs2015.sln"
+          & $msbuild $solution /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v90 /v:minimal "/flp:logfile=vc9-build.log;verbosity=normal"
           if ($LASTEXITCODE -ne 0) {
-            throw "VC90 build failed with exit code $LASTEXITCODE."
+            throw "DLL-VMC VC9 build failed with exit code $LASTEXITCODE."
           }
           $dll = "BuildOutput\VS2010_ModWin32\CvGameCore_Expansion2.dll"
           if (!(Test-Path $dll)) { throw "Build finished without producing $dll." }
           Write-Host "Built DLL: $dll"
           Write-Host "Size: $((Get-Item $dll).Length) bytes"
 
-      - name: Upload VC90 DLL
+      - name: Show build log tail
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path "vc9-build.log") {
+            Get-Content "vc9-build.log" -Tail 160
+          }
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DLL-VMC-VC9-build-log
+          path: vc9-build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload VC9 DLL
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: DLL-VMC-VC90-baseline
+          name: DLL-VMC-VC9-baseline
           path: BuildOutput\VS2010_ModWin32\CvGameCore_Expansion2.dll
           if-no-files-found: error
           retention-days: 14
