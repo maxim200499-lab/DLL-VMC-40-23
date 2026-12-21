@@ -527,6 +527,8 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 	//ResourceYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppaiResourceYieldChange, "Resources", "Yields");
+		if(kUtility.TableExists("Building_ResourceYieldChanges") && m_ppaiResourceYieldChange != NULL)
+		{
 
 		std::string strKey("Building_ResourceYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -535,7 +537,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 			pResults = kUtility.PrepareResults(strKey, "select Resources.ID as ResourceID, Yields.ID as YieldID, Yield from Building_ResourceYieldChanges inner join Resources on Resources.Type = ResourceType inner join Yields on Yields.Type = YieldType where BuildingType = ?");
 		}
 
-		pResults->Bind(1, szBuildingType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szBuildingType);
 
 		while(pResults->Step())
 		{
@@ -545,11 +549,15 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 
 			m_ppaiResourceYieldChange[ResourceID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 
 	//FeatureYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppaiFeatureYieldChange, "Features", "Yields");
+		if(kUtility.TableExists("Building_FeatureYieldChanges") && m_ppaiFeatureYieldChange != NULL)
+		{
 
 		std::string strKey("Building_FeatureYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -558,7 +566,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Building_FeatureYieldChanges inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where BuildingType = ?");
 		}
 
-		pResults->Bind(1, szBuildingType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szBuildingType);
 
 		while(pResults->Step())
 		{
@@ -568,11 +578,15 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 
 			m_ppaiFeatureYieldChange[FeatureID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 
 	//TerrainYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppaiTerrainYieldChange, "Terrains", "Yields");
+		if(kUtility.TableExists("Building_TerrainYieldChanges") && m_ppaiTerrainYieldChange != NULL)
+		{
 
 		std::string strKey("Building_TerrainYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -581,7 +595,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 			pResults = kUtility.PrepareResults(strKey, "select Terrains.ID as TerrainID, Yields.ID as YieldID, Yield from Building_TerrainYieldChanges inner join Terrains on Terrains.Type = TerrainType inner join Yields on Yields.Type = YieldType where BuildingType = ?");
 		}
 
-		pResults->Bind(1, szBuildingType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szBuildingType);
 
 		while(pResults->Step())
 		{
@@ -591,13 +607,17 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 
 			m_ppaiTerrainYieldChange[TerrainID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 	
 #if defined(MOD_API_UNIFIED_YIELDS) && defined(MOD_API_PLOT_YIELDS)
 	//PlotYieldChanges
 	if (MOD_API_UNIFIED_YIELDS && MOD_API_PLOT_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppaiPlotYieldChange, "Plots", "Yields");
+		if(kUtility.TableExists("Building_PlotYieldChanges") && m_ppaiPlotYieldChange != NULL)
+		{
 
 		std::string strKey("Building_PlotYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -606,7 +626,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 			pResults = kUtility.PrepareResults(strKey, "select Plots.ID as PlotID, Yields.ID as YieldID, Yield from Building_PlotYieldChanges inner join Plots on Plots.Type = PlotType inner join Yields on Yields.Type = YieldType where BuildingType = ?");
 		}
 
-		pResults->Bind(1, szBuildingType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szBuildingType);
 
 		while(pResults->Step())
 		{
@@ -616,12 +638,16 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 
 			m_ppaiPlotYieldChange[PlotID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 #endif
 
 	//SpecialistYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppaiSpecialistYieldChange, "Specialists", "Yields");
+		if(kUtility.TableExists("Building_SpecialistYieldChanges") && m_ppaiSpecialistYieldChange != NULL)
+		{
 
 		std::string strKey("Building_SpecialistYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -630,7 +656,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 			pResults = kUtility.PrepareResults(strKey, "select Specialists.ID as SpecialistID, Yields.ID as YieldID, Yield from Building_SpecialistYieldChanges inner join Specialists on Specialists.Type = SpecialistType inner join Yields on Yields.Type = YieldType where BuildingType = ?");
 		}
 
-		pResults->Bind(1, szBuildingType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szBuildingType);
 
 		while(pResults->Step())
 		{
@@ -640,11 +668,15 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 
 			m_ppaiSpecialistYieldChange[SpecialistID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 
 	//ResourceYieldModifiers
 	{
 		kUtility.Initialize2DArray(m_ppaiResourceYieldModifier, "Resources", "Yields");
+		if(kUtility.TableExists("Building_ResourceYieldModifiers") && m_ppaiResourceYieldModifier != NULL)
+		{
 
 		std::string strKey("Building_ResourceYieldModifiers");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -653,7 +685,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 			pResults = kUtility.PrepareResults(strKey, "select Resources.ID as ResourceID, Yields.ID as YieldID, Yield from Building_ResourceYieldModifiers inner join Resources on Resources.Type = ResourceType inner join Yields on Yields.Type = YieldType where BuildingType = ?");
 		}
 
-		pResults->Bind(1, szBuildingType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szBuildingType);
 
 		while(pResults->Step())
 		{
@@ -663,11 +697,15 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 
 			m_ppaiResourceYieldModifier[ResourceID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 
 	//BuildingClassYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiBuildingClassYieldChanges, "BuildingClasses", "Yields");
+		if(kUtility.TableExists("Building_BuildingClassYieldChanges") && m_ppiBuildingClassYieldChanges != NULL)
+		{
 
 		std::string strKey("Building_BuildingClassYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -676,7 +714,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 			pResults = kUtility.PrepareResults(strKey, "select BuildingClasses.ID as BuildingClassID, Yields.ID as YieldID, YieldChange from Building_BuildingClassYieldChanges inner join BuildingClasses on BuildingClasses.Type = BuildingClassType inner join Yields on Yields.Type = YieldType where BuildingType = ?");
 		}
 
-		pResults->Bind(1, szBuildingType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szBuildingType);
 
 		while(pResults->Step())
 		{
@@ -686,7 +726,9 @@ bool CvBuildingEntry::CacheResults(Database::Results& kResults, CvDatabaseUtilit
 
 			m_ppiBuildingClassYieldChanges[BuildingClassID][iYieldID] = iYieldChange;
 		}
-	}
+		}
+			}
+}
 
 	{
 		//Initialize Theming Bonuses
