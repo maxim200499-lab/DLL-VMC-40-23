@@ -79,6 +79,13 @@ Database::Results* CvDatabaseUtility::PrepareResults(const std::string& strKey, 
 //------------------------------------------------------------------------------
 bool CvDatabaseUtility::Initialize2DArray(int**& ppArray, const char* szTable1Name, const char* szTable2Name, int iDefault /* = 0 */)
 {
+	// Optional VMC tables may be absent from an otherwise valid BNW database.
+	if(!TableExists(szTable1Name) || !TableExists(szTable2Name))
+	{
+		ppArray = NULL;
+		return false;
+	}
+
 	const int iCount1 = MaxRows(szTable1Name);
 	const int iCount2 = MaxRows(szTable2Name);
 
@@ -144,10 +151,14 @@ void CvDatabaseUtility::SafeDelete2DArray(int**& ppArray)
 //------------------------------------------------------------------------------
 bool CvDatabaseUtility::PopulateArrayByExistence(bool*& pArray, const char* szTypeTableName, const char* szDataTableName, const char* szTypeColumn, const char* szFilterColumn, const char* szFilterValue)
 {
-	InitializeArray(pArray, MaxRows(szTypeTableName), false);
+	// Optional VMC type/data tables may not exist in stock BNW schemas.
+	if(!TableExists(szTypeTableName))
+	{
+		InitializeArray(pArray, 0, false);
+		return true;
+	}
 
-	// Optional tables supplied by other mods may not exist in every BNW database.
-	// Keep the default values and skip the lookup instead of preparing invalid SQL.
+	InitializeArray(pArray, MaxRows(szTypeTableName), false);
 	if(!TableExists(szDataTableName))
 		return true;
 
@@ -186,7 +197,16 @@ bool CvDatabaseUtility::PopulateArrayByExistence(bool*& pArray, const char* szTy
 //------------------------------------------------------------------------------
 bool CvDatabaseUtility::PopulateArrayByExistence(int*& pArray, const char* szTypeTableName, const char* szDataTableName, const char* szTypeColumn, const char* szFilterColumn, const char* szFilterValue)
 {
+	// Optional VMC type/data tables may not exist in stock BNW schemas.
+	if(!TableExists(szTypeTableName))
+	{
+		InitializeArray(pArray, 0, -1);
+		return true;
+	}
+
 	InitializeArray(pArray, MaxRows(szTypeTableName), -1);
+	if(!TableExists(szDataTableName))
+		return true;
 
 	std::string strKey = "_PABE_";
 	strKey.append(szTypeTableName);
@@ -222,12 +242,12 @@ bool CvDatabaseUtility::PopulateArrayByExistence(int*& pArray, const char* szTyp
 //------------------------------------------------------------------------------
 bool CvDatabaseUtility::PopulateArrayByValue(int*& pArray, const char* szTypeTableName, const char* szDataTableName, const char* szTypeColumn, const char* szFilterColumn, const char* szFilterValue, const char* szValueColumn, int iDefaultValue /* = 0 */, int iMinArraySize /* = 0 */)
 {
-	int iSize = MaxRows(szTypeTableName);
+	// Optional VMC type/data tables may not exist in stock BNW schemas.
+	const bool bTypeTableExists = TableExists(szTypeTableName);
+	const int iSize = bTypeTableExists ? MaxRows(szTypeTableName) : 0;
 	InitializeArray(pArray, (iSize<iMinArraySize)?iMinArraySize:iSize, iDefaultValue);
 
-	// Optional tables supplied by other mods may not exist in every BNW database.
-	// Keep the default values and skip the lookup instead of preparing invalid SQL.
-	if(!TableExists(szDataTableName))
+	if(!bTypeTableExists || !TableExists(szDataTableName))
 		return true;
 
 	std::string strKey = "_PABV_";
@@ -296,6 +316,10 @@ bool CvDatabaseUtility::TableExists(const char* szTableName)
 //------------------------------------------------------------------------------
 int CvDatabaseUtility::MaxRows(const char* szTableName)
 {
+	// MaxRows is used by many optional VMC APIs. Do not query rowid for missing tables.
+	if(!TableExists(szTableName))
+		return 0;
+
 	char szSQL[256] = {0};
 	sprintf_s(szSQL, "SELECT max(rowid) from %s", szTableName);
 	Database::Results kResults;
