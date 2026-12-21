@@ -1520,6 +1520,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	//ImprovementYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiImprovementYieldChanges, "Improvements", "Yields");
+		if(kUtility.TableExists("Trait_ImprovementYieldChanges") && m_ppiImprovementYieldChanges != NULL)
+		{
 
 		std::string strKey("Trait_ImprovementYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1528,7 +1530,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Improvements.ID as ImprovementID, Yields.ID as YieldID, Yield from Trait_ImprovementYieldChanges inner join Improvements on Improvements.Type = ImprovementType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
-		pResults->Bind(1, szTraitType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
 		{
@@ -1538,7 +1542,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 
 			m_ppiImprovementYieldChanges[ImprovementID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 
 #if defined(MOD_API_UNIFIED_YIELDS) && defined(MOD_API_PLOT_YIELDS)
 	//PlotYieldChanges
@@ -1736,6 +1742,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	//SpecialistYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiSpecialistYieldChanges, "Specialists", "Yields");
+		if(kUtility.TableExists("Trait_SpecialistYieldChanges") && m_ppiSpecialistYieldChanges != NULL)
+		{
 
 		std::string strKey("Trait_SpecialistYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1744,7 +1752,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Specialists.ID as SpecialistID, Yields.ID as YieldID, Yield from Trait_SpecialistYieldChanges inner join Specialists on Specialists.Type = SpecialistType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
-		pResults->Bind(1, szTraitType);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
 		{
@@ -1754,7 +1764,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 
 			m_ppiSpecialistYieldChanges[SpecialistID][YieldID] = yield;
 		}
-	}
+		}
+			}
+}
 
 #if defined(MOD_API_UNIFIED_YIELDS)
 	//GreatPersonExpendedYield
