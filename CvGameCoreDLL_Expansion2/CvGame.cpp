@@ -181,6 +181,7 @@ CvGame::~CvGame()
 //	--------------------------------------------------------------------------------
 void CvGame::init(HandicapTypes eHandicap)
 {
+	Log40x23("CvGame::init: begin handicap=%d gameType=%d map=%s", (int)eHandicap, (int)CvPreGame::gameType(), CvPreGame::mapScriptName().c_str());
 	bool bValid;
 	int iStartTurn;
 	int iEstimateEndTurn;
@@ -403,6 +404,7 @@ void CvGame::init(HandicapTypes eHandicap)
 	CvGoodyHuts::Reset();
 
 	doUpdateCacheOnTurn();
+	Log40x23("CvGame::init: complete");
 }
 
 //	--------------------------------------------------------------------------------
@@ -859,8 +861,7 @@ bool CvGame::InitPlayers()
 	{
 		const PlayerTypes ePlayer = static_cast<PlayerTypes>(iI);
 		CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
-		if(iI < MAX_MAJOR_CIVS || iI >= MAX_MAJOR_CIVS)
-			Log40x23("InitPlayers: CvPlayerAI::init begin player=%d slotStatus=%d minor=%d", iI, (int)CvPreGame::slotStatus(ePlayer), CvPreGame::isMinorCiv(ePlayer) ? 1 : 0);
+		Log40x23("InitPlayers: CvPlayerAI::init begin player=%d slotStatus=%d minor=%d", iI, (int)CvPreGame::slotStatus(ePlayer), CvPreGame::isMinorCiv(ePlayer) ? 1 : 0);
 		kPlayer.init(ePlayer);
 		Log40x23("InitPlayers: CvPlayerAI::init complete player=%d", iI);
 	}
