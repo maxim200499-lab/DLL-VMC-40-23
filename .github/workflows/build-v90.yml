@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - compat/optional-policy-yield-tables
+      - compat/40-23-bnw
 
 permissions:
   contents: read
