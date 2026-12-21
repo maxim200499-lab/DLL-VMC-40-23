@@ -1,0 +1,57 @@
+name: DLL-VMC build probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ci/build-probe
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Locate Visual Studio and MSBuild
+        id: setup
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Report build environment
+        shell: pwsh
+        run: |
+          Write-Host "MSBuild:"
+          msbuild -version
+          Write-Host ""
+          Write-Host "Visual Studio installations:"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) {
+            & $vswhere -all -products * -format table
+          }
+          Write-Host ""
+          Write-Host "Available MSVC toolsets:"
+          Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+          Write-Host ""
+          Write-Host "Project toolset request:"
+          Select-String -Path "CvGameCoreDLL_Expansion2\CvGameCoreDLL_Expansion2.vs2010.vcxproj" -Pattern "PlatformToolset|WindowsTargetPlatformVersion"
+          Write-Host ""
+          Write-Host "Prebuilt dependency libraries:"
+          Get-ChildItem -Recurse -Filter *.lib | Select-Object FullName,Length
+
+      - name: Build original solution
+        shell: pwsh
+        run: |
+          msbuild CvGameCoreDLL.vs2015.sln /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /v:minimal
+
+      - name: Upload DLL
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DLL-VMC-build-probe
+          path: BuildOutput\**\*.dll
+          if-no-files-found: error
+          retention-days: 7
