@@ -337,7 +337,13 @@ bool CvDllDatabaseUtility::PrefetchGameData()
 	PrefetchCollection(GC.getUnitDomainInfo(), "Domains");
 
 #if defined(MOD_EVENTS_DIPLO_MODIFIERS)
-	if(MOD_EVENTS_DIPLO_MODIFIERS)
+	// Cache loading happens before CustomModOptions are fully preloaded here.
+	// Check the schema directly so optional diplomacy info is loaded when supplied,
+	// and safely skipped when stock BNW does not define the table.
+	Database::Results kDiploModifiersTable;
+	if(DB.Execute(kDiploModifiersTable,
+		"SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = 'DiploModifiers' LIMIT 1")
+		&& kDiploModifiersTable.Step())
 	{
 		PrefetchCollection(GC.getDiploModifierInfo(), "DiploModifiers");
 	}
@@ -369,16 +375,14 @@ bool CvDllDatabaseUtility::PrefetchGameData()
 	}
 #endif
 #if defined(MOD_API_UNIFIED_YIELDS)
-	if (MOD_API_UNIFIED_YIELDS) {
-		// GreatPersons is an optional VMC table; keep the API active only when
-		// another mod supplies its backing table.
-		Database::Results kGreatPersonsTable;
-		if(DB.Execute(kGreatPersonsTable,
-			"SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = 'GreatPersons' LIMIT 1")
-			&& kGreatPersonsTable.Step())
-		{
-			PrefetchCollection(GC.getGreatPersonInfo(), "GreatPersons");
-		}
+	// GreatPersons is an optional VMC table; do not rely on the runtime option cache
+	// while PrefetchGameData is still loading. Preserve the feature when supplied.
+	Database::Results kGreatPersonsTable;
+	if(DB.Execute(kGreatPersonsTable,
+		"SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = 'GreatPersons' LIMIT 1")
+		&& kGreatPersonsTable.Step())
+	{
+		PrefetchCollection(GC.getGreatPersonInfo(), "GreatPersons");
 	}
 #endif
 	PrefetchCollection(GC.getTerrainInfo(), "Terrains");
