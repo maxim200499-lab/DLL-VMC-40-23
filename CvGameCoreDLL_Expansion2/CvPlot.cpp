@@ -8628,22 +8628,29 @@ bool CvPlot::hasYield() const
 //	--------------------------------------------------------------------------------
 void CvPlot::updateYield()
 {
+	const bool bTraceYield = (m_iX == 3 && m_iY == 0);
+	if(bTraceYield) Log40x23Plot("CvPlot::updateYield entered x=%d y=%d areaId=%d terrain=%d plotType=%d yields=%p", m_iX, m_iY, getArea(), (int)getTerrainType(), (int)getPlotType(), m_aiYield);
 	CvCity* pWorkingCity;
 	bool bChange;
 	short iNewYield;
 	int iOldYield;
 	int iI;
 
+	if(bTraceYield) Log40x23Plot("CvPlot::updateYield area lookup begin");
 	if(area() == NULL)
 	{
+		if(bTraceYield) Log40x23Plot("CvPlot::updateYield area NULL; return");
 		return;
 	}
+	if(bTraceYield) Log40x23Plot("CvPlot::updateYield area lookup complete area=%p", area());
 
 	bChange = false;
 
 	for(iI = 0; iI < NUM_YIELD_TYPES; ++iI)
 	{
+		if(bTraceYield) Log40x23Plot("CvPlot::updateYield calculateYield begin index=%d max=%d", iI, NUM_YIELD_TYPES);
 		iNewYield = (short)calculateYield((YieldTypes)iI);
+		if(bTraceYield) Log40x23Plot("CvPlot::updateYield calculateYield complete index=%d new=%d old=%d", iI, (int)iNewYield, getYield((YieldTypes)iI));
 
 		if(getYield((YieldTypes)iI) != (int)iNewYield)
 		{
@@ -8652,14 +8659,20 @@ void CvPlot::updateYield()
 			m_aiYield[iI] = iNewYield;
 			CvAssertMsg(getYield((YieldTypes)iI) >= 0 && getYield((YieldTypes)iI) < 50, "GAMEPLAY: Yield for a plot is either negative or a ridiculously large number.  Please send Jon this with your last 5 autosaves and what changelist # you're playing.");
 
+			if(bTraceYield) Log40x23Plot("CvPlot::updateYield getWorkingCity begin index=%d", iI);
 			pWorkingCity = getWorkingCity();
+			if(bTraceYield) Log40x23Plot("CvPlot::updateYield getWorkingCity complete index=%d city=%p", iI, pWorkingCity);
 
 			if(pWorkingCity != NULL)
 			{
+				if(bTraceYield) Log40x23Plot("CvPlot::updateYield isBeingWorked begin index=%d", iI);
 				if(isBeingWorked())
 				{
+					if(bTraceYield) Log40x23Plot("CvPlot::updateYield ChangeBaseYieldRateFromTerrain begin index=%d", iI);
 					pWorkingCity->ChangeBaseYieldRateFromTerrain(((YieldTypes)iI), (getYield((YieldTypes)iI) - iOldYield));
+					if(bTraceYield) Log40x23Plot("CvPlot::updateYield ChangeBaseYieldRateFromTerrain complete index=%d", iI);
 				}
+				if(bTraceYield) Log40x23Plot("CvPlot::updateYield isBeingWorked complete index=%d", iI);
 
 				// JON: New City Citizens AI shoulud update here 08/17/09
 			}
@@ -8668,10 +8681,14 @@ void CvPlot::updateYield()
 		}
 	}
 
+	if(bTraceYield) Log40x23Plot("CvPlot::updateYield yield loop complete changed=%d", bChange ? 1 : 0);
 	if(bChange)
 	{
+		if(bTraceYield) Log40x23Plot("CvPlot::updateYield updateSymbols begin");
 		updateSymbols();
+		if(bTraceYield) Log40x23Plot("CvPlot::updateYield updateSymbols complete");
 	}
+	if(bTraceYield) Log40x23Plot("CvPlot::updateYield SUCCESS");
 }
 
 //	--------------------------------------------------------------------------------
