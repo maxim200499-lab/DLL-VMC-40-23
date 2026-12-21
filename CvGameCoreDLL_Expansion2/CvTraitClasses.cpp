@@ -1546,8 +1546,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiPlotYieldChanges, "Plots", "Yields");
 		if(kUtility.TableExists("Trait_PlotYieldChanges") && m_ppiPlotYieldChanges != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_PlotYieldChanges");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1557,7 +1556,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1579,8 +1578,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiBuildingClassYieldChanges, "BuildingClasses", "Yields");
 		if(kUtility.TableExists("Trait_BuildingClassYieldChanges") && m_ppiBuildingClassYieldChanges != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_BuildingClassYieldChanges");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1590,7 +1588,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1615,8 +1613,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiFeatureYieldChanges, "Features", "Yields");
 		if(kUtility.TableExists("Trait_FeatureYieldChanges") && m_ppiFeatureYieldChanges != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_FeatureYieldChanges");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1626,7 +1623,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1646,8 +1643,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiResourceYieldChanges, "Resources", "Yields");
 		if(kUtility.TableExists("Trait_ResourceYieldChanges") && m_ppiResourceYieldChanges != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_ResourceYieldChanges");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1657,7 +1653,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1677,8 +1673,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiTerrainYieldChanges, "Terrains", "Yields");
 		if(kUtility.TableExists("Trait_TerrainYieldChanges") && m_ppiTerrainYieldChanges != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_TerrainYieldChanges");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1688,7 +1683,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1712,8 +1707,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiTradeRouteYieldChange, "Domains", "Yields");
 		if(kUtility.TableExists("Trait_TradeRouteYieldChange") && m_ppiTradeRouteYieldChange != NULL)
-			{
-
+		{
 
 			std::string strKey("Building_TradeRouteYieldChange");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1723,7 +1717,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1767,8 +1761,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiGreatPersonExpendedYield, "GreatPersons", "Yields");
 		if(kUtility.TableExists("Trait_GreatPersonExpendedYield") && m_ppiGreatPersonExpendedYield != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_GreatPersonExpendedYield");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1778,7 +1771,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1799,8 +1792,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiCityYieldFromUnimprovedFeature, "Features", "Yields");
 		if(kUtility.TableExists("Trait_CityYieldFromUnimprovedFeature") && m_ppiCityYieldFromUnimprovedFeature != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_CityYieldFromUnimprovedFeature");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1810,7 +1802,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
@@ -1830,8 +1822,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	{
 		kUtility.Initialize2DArray(m_ppiUnimprovedFeatureYieldChanges, "Features", "Yields");
 		if(kUtility.TableExists("Trait_UnimprovedFeatureYieldChanges") && m_ppiUnimprovedFeatureYieldChanges != NULL)
-			{
-
+		{
 
 			std::string strKey("Trait_UnimprovedFeatureYieldChanges");
 			Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1841,7 +1832,7 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			}
 
 			if(pResults != NULL)
-				{
+			{
 				pResults->Bind(1, szTraitType);
 
 				while(pResults->Step())
