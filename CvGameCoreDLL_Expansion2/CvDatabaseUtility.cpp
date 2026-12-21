@@ -154,7 +154,7 @@ bool CvDatabaseUtility::PopulateArrayByExistence(bool*& pArray, const char* szTy
 	// Optional VMC type/data tables may not exist in stock BNW schemas.
 	if(!TableExists(szTypeTableName))
 	{
-		InitializeArray(pArray, 0, false);
+		pArray = NULL;
 		return true;
 	}
 
@@ -200,7 +200,7 @@ bool CvDatabaseUtility::PopulateArrayByExistence(int*& pArray, const char* szTyp
 	// Optional VMC type/data tables may not exist in stock BNW schemas.
 	if(!TableExists(szTypeTableName))
 	{
-		InitializeArray(pArray, 0, -1);
+		pArray = NULL;
 		return true;
 	}
 
@@ -244,10 +244,16 @@ bool CvDatabaseUtility::PopulateArrayByValue(int*& pArray, const char* szTypeTab
 {
 	// Optional VMC type/data tables may not exist in stock BNW schemas.
 	const bool bTypeTableExists = TableExists(szTypeTableName);
-	const int iSize = bTypeTableExists ? MaxRows(szTypeTableName) : 0;
+	if(!bTypeTableExists)
+	{
+		pArray = NULL;
+		return true;
+	}
+
+	const int iSize = MaxRows(szTypeTableName);
 	InitializeArray(pArray, (iSize<iMinArraySize)?iMinArraySize:iSize, iDefaultValue);
 
-	if(!bTypeTableExists || !TableExists(szDataTableName))
+	if(!TableExists(szDataTableName))
 		return true;
 
 	std::string strKey = "_PABV_";
