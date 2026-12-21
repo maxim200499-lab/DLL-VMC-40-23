@@ -331,8 +331,7 @@ bool CvDllDatabaseUtility::EnsureYieldInfoRow(int iID, const char* szType, const
 	}
 
 	sprintf_s(szSQL, "INSERT INTO Yields (ID, Type, Description) VALUES (%d, '%s', '%s')", iID, szType, szDescription);
-	Database::Results kInsert;
-	if(!DB.Execute(kInsert, szSQL))
+	if(!DB.Execute(szSQL))
 	{
 		LogMsg("40-23 compatibility: failed to add fallback Yields row %s at ID=%d. Error: %s",
 			szType, iID, DB.ErrorMessage());
