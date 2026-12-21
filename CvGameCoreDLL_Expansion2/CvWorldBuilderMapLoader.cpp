@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -17,6 +17,22 @@
 #include "CvWorldBuilderMapTypeDesc.h"
 
 #include "LintFree.h"
+
+#include <stdarg.h>
+
+static void Log40x23WorldBuilder(const char* szFormat, ...)
+{
+	FILogFile* pLog = LOGFILEMGR.GetLog("40-23-init.log", FILogFile::kDontTimeStamp);
+	if(pLog == NULL)
+		return;
+
+	char szMessage[1024];
+	va_list args;
+	va_start(args, szFormat);
+	vsprintf_s(szMessage, sizeof(szMessage), szFormat, args);
+	va_end(args);
+	pLog->Msg("%s", szMessage);
+}
 
 // I know it looks weird to have these as static non-members.
 // The reason it's set up this was is to avoid an h file dependency
@@ -970,6 +986,9 @@ const CvCity* FindClosestCity(const PlayerTypes ePlayer, const CvPlot& kPlot)
 bool CvWorldBuilderMapLoader::InitMap()
 {
 	CvMap& kMap = GC.getMap();
+	Log40x23WorldBuilder("WBLoader: InitMap begin map=%ux%u savedPlayers=%u savedCityStates=%u savedTeams=%u gameMajor=%u gameMinor=%u",
+		sg_kSave.GetWidth(), sg_kSave.GetHeight(), sg_kSave.GetPlayerCount(), sg_kSave.GetCityStateCount(), sg_kSave.GetTeamCount(),
+		(unsigned)MAX_MAJOR_CIVS, (unsigned)MAX_MINOR_CIVS);
 
 	FAssertMsg(
 	    sg_kSave.GetWidth() == kMap.getGridWidth() &&
@@ -979,6 +998,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	OutputDebugStringA("Setting up players...\n");
 
 	const uint uiPlayerCount = std::min(sg_kSave.GetPlayerCount(), (byte)MAX_CIV_PLAYERS);
+	Log40x23WorldBuilder("WBLoader: saved player start positions begin count=%u", uiPlayerCount);
 	for(uint i = 0; i < uiPlayerCount; ++i)
 	{
 		const PlayerTypes ePlayer = (PlayerTypes)i;
@@ -993,7 +1013,9 @@ bool CvWorldBuilderMapLoader::InitMap()
 		}
 	}
 
+	Log40x23WorldBuilder("WBLoader: saved player start positions complete");
 	const uint uiCityStateCount = std::min(sg_kSave.GetCityStateCount(), (byte)MAX_MINOR_CIVS);
+	Log40x23WorldBuilder("WBLoader: saved city-state start positions begin count=%u", uiCityStateCount);
 	for(uint i = 0; i < uiCityStateCount; ++i)
 	{
 		const PlayerTypes ePlayer = (PlayerTypes)(i + MAX_MAJOR_CIVS);
@@ -1008,7 +1030,9 @@ bool CvWorldBuilderMapLoader::InitMap()
 		}
 	}
 
+	Log40x23WorldBuilder("WBLoader: saved city-state start positions complete");
 	const uint uiTeamCount = std::min(sg_kSave.GetTeamCount(), (byte)MAX_TEAMS);
+	Log40x23WorldBuilder("WBLoader: calling SetInitialItems(true) teams=%u players=%u cityStates=%u", uiTeamCount, uiPlayerCount, uiCityStateCount);
 
 	// HACK: Call SetInitialItems early.  It has to be called later too :_(
 	// This is because of what is essentially a circular dependency.  Techs
@@ -1021,6 +1045,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	// This second call is done from CvInitMgr::GameCoreNew.  You may be tempted to
 	// remove this hack but be very careful if you do and test thoroughly with scenario saves.
 	SetInitialItems(true);
+	Log40x23WorldBuilder("WBLoader: SetInitialItems(true) complete");
 
 	FFastVector<CvPlayer*> kMajorCivs;
 	FFastVector<CvPlayer*> kMinorCivs;
@@ -1037,13 +1062,17 @@ bool CvWorldBuilderMapLoader::InitMap()
 		}
 	}
 
+	Log40x23WorldBuilder("WBLoader: missing-start queues prepared major=%u minor=%u", (unsigned)kMajorCivs.size(), (unsigned)kMinorCivs.size());
 	uint uiMajorCivsPlaced = 0;
 	uint uiMinorCivsPlaced = 0;
 
 	OutputDebugStringA("Setting up map...\n");
 	uint uiPlotCount = sg_kSave.GetWidth() * sg_kSave.GetHeight();
+	Log40x23WorldBuilder("WBLoader: terrain/plot pass begin plotCount=%u", uiPlotCount);
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
+		if((i % 250) == 0)
+			Log40x23WorldBuilder("WBLoader: terrain/plot pass at plot=%u/%u", i, uiPlotCount);
 		const CvWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 		FAssertMsg(pkPlot, "Missing CvPlot for this location");
@@ -1116,17 +1145,24 @@ bool CvWorldBuilderMapLoader::InitMap()
 		pkPlot->SetContinentType(kPlotData.GetContinentType());
 	}
 
+	Log40x23WorldBuilder("WBLoader: terrain/plot pass complete majorStartsPlaced=%u minorStartsPlaced=%u", uiMajorCivsPlaced, uiMinorCivsPlaced);
 	OutputDebugStringA("Calculating Areas...\n");
-
+	Log40x23WorldBuilder("WBLoader: recalculateAreas begin");
 	kMap.recalculateAreas();
+	Log40x23WorldBuilder("WBLoader: recalculateAreas complete");
 
 	OutputDebugStringA("Adding Scenario Elements...\n");
 
+	Log40x23WorldBuilder("WBLoader: TacticalAnalysisMap Init begin plots=%d", GC.getMap().numPlots());
 	GC.getGame().GetTacticalAnalysisMap()->Init(GC.getMap().numPlots());
+	Log40x23WorldBuilder("WBLoader: TacticalAnalysisMap Init complete");
 
 	// Init Diplomacy
+	Log40x23WorldBuilder("WBLoader: diplomacy matrix begin teamCount=%u", uiTeamCount);
 	for(uint uiTeam1 = 0; uiTeam1 < uiTeamCount; ++uiTeam1)
 	{
+		if((uiTeam1 % 4) == 0)
+			Log40x23WorldBuilder("WBLoader: diplomacy matrix team1=%u", uiTeam1);
 		for(uint uiTeam2 = uiTeam1 + 1; uiTeam2 < uiTeamCount; ++uiTeam2)
 		{
 			const TeamTypes eTeam1 = (TeamTypes)uiTeam1;
@@ -1169,6 +1205,8 @@ bool CvWorldBuilderMapLoader::InitMap()
 	}
 
 	// Init City State Relationships
+	Log40x23WorldBuilder("WBLoader: diplomacy matrix complete");
+	Log40x23WorldBuilder("WBLoader: city-state relationships begin cityStates=%u mapMajorSlots=%u", uiCityStateCount, (unsigned)CvWorldBuilderMap::MaxPlayers);
 	for(uint uiCityState = 0; uiCityState < uiCityStateCount; ++uiCityState)
 	{
 		const PlayerTypes eCityStatePlayer = GetPlayerType((byte)(uiCityState + CvWorldBuilderMap::MaxPlayers));
@@ -1179,7 +1217,8 @@ bool CvWorldBuilderMapLoader::InitMap()
 			FAssertMsg(pkAI, "Cannot set minor civ influence.  Missing CvMinorCivAI.");
 			if(pkAI != NULL)
 			{
-				for(uint uiMajorCiv = 0; uiMajorCiv < uiPlayerCount; ++uiMajorCiv)
+				const uint uiMapMajorCount = std::min(uiPlayerCount, (uint)CvWorldBuilderMap::MaxPlayers);
+				for(uint uiMajorCiv = 0; uiMajorCiv < uiMapMajorCount; ++uiMajorCiv)
 				{
 					const PlayerTypes eMajorCivPlayer = GetPlayerType((byte)uiMajorCiv);
 					if(eMajorCivPlayer != NO_PLAYER)
@@ -1192,8 +1231,12 @@ bool CvWorldBuilderMapLoader::InitMap()
 	}
 
 	// Scenario elements must come after areas have been calculated
+	Log40x23WorldBuilder("WBLoader: city-state relationships complete");
+	Log40x23WorldBuilder("WBLoader: scenario elements pass begin plotCount=%u", uiPlotCount);
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
+		if((i % 250) == 0)
+			Log40x23WorldBuilder("WBLoader: scenario elements pass at plot=%u/%u", i, uiPlotCount);
 		const CvWorldBuilderMap::PlotScenarioData& kPlotData = sg_kSave.GetPlotScenarioData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 		FAssertMsg(pkPlot, "Missing CvPlot for this location");
@@ -1259,8 +1302,12 @@ bool CvWorldBuilderMapLoader::InitMap()
 	}
 
 	// Set culture.  This must come after all cities have been added.
+	Log40x23WorldBuilder("WBLoader: scenario elements pass complete");
+	Log40x23WorldBuilder("WBLoader: culture pass begin plotCount=%u", uiPlotCount);
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
+		if((i % 500) == 0)
+			Log40x23WorldBuilder("WBLoader: culture pass at plot=%u/%u", i, uiPlotCount);
 		const CvWorldBuilderMap::PlotScenarioData& kPlotData = sg_kSave.GetPlotScenarioData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 		FAssertMsg(pkPlot, "Missing CvPlot for this location");
@@ -1276,6 +1323,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 		}
 	}
 
+	Log40x23WorldBuilder("WBLoader: culture pass complete; Map Load Success");
 	OutputDebugStringA("Map Load Success!\n");
 
 	return true;
