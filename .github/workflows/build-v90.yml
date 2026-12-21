@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - diagnostic/no-theming-ext-db-column
+      - diagnostic/disable-plot-yield-api
 
 permissions:
   contents: read
