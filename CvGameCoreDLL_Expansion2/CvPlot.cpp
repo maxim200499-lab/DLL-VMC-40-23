@@ -43,6 +43,23 @@
 // Include this after all other headers.
 #include "LintFree.h"
 
+#include <stdarg.h>
+
+// Temporary diagnostics for tracing 40+23 area assignment.
+static void Log40x23Plot(const char* szFormat, ...)
+{
+	FILogFile* pLog = LOGFILEMGR.GetLog("40-23-init.log", FILogFile::kDontTimeStamp);
+	if(pLog == NULL)
+		return;
+
+	char szMessage[768];
+	va_list args;
+	va_start(args, szFormat);
+	vsprintf_s(szMessage, sizeof(szMessage), szFormat, args);
+	va_end(args);
+	pLog->Msg("%s", szMessage);
+}
+
 // Public Functions...
 
 //------------------------------------------------------------------------------
@@ -4667,14 +4684,23 @@ CvArea* CvPlot::secondWaterArea() const
 void CvPlot::setArea(int iNewValue)
 {
 	bool bOldLake;
+	const bool bTraceArea = (m_iY == 0 && m_iX < 8);
+	if(bTraceArea)
+		Log40x23Plot("CvPlot::setArea entered x=%d y=%d oldArea=%d newArea=%d landmass=%d water=%d resource=%d improvement=%d owner=%d",
+			m_iX, m_iY, getArea(), iNewValue, m_iLandmass, isWater() ? 1 : 0,
+			(int)getResourceType(), (int)getImprovementType(), (int)getOwner());
 
 	if(getArea() != iNewValue)
 	{
+		if(bTraceArea) Log40x23Plot("CvPlot::setArea isLake begin x=%d y=%d", m_iX, m_iY);
 		bOldLake = isLake();
+		if(bTraceArea) Log40x23Plot("CvPlot::setArea isLake complete x=%d y=%d oldLake=%d", m_iX, m_iY, bOldLake ? 1 : 0);
 
 		if(area() != NULL)
 		{
+			if(bTraceArea) Log40x23Plot("CvPlot::setArea old processArea begin x=%d y=%d area=%p", m_iX, m_iY, area());
 			processArea(area(), -1);
+			if(bTraceArea) Log40x23Plot("CvPlot::setArea old processArea complete x=%d y=%d", m_iX, m_iY);
 		}
 
 #if defined(MOD_EVENTS_TERRAFORMING)
@@ -4684,17 +4710,22 @@ void CvPlot::setArea(int iNewValue)
 #endif
 
 		m_iArea = iNewValue;
+		if(bTraceArea) Log40x23Plot("CvPlot::setArea new area id assigned x=%d y=%d id=%d", m_iX, m_iY, m_iArea);
 
 		if(area() != NULL)
 		{
+			if(bTraceArea) Log40x23Plot("CvPlot::setArea new processArea begin x=%d y=%d area=%p", m_iX, m_iY, area());
 			processArea(area(), 1);
+			if(bTraceArea) Log40x23Plot("CvPlot::setArea new processArea complete x=%d y=%d", m_iX, m_iY);
 
+			if(bTraceArea) Log40x23Plot("CvPlot::setArea updateYield begin x=%d y=%d", m_iX, m_iY);
 			updateYield();
+			if(bTraceArea) Log40x23Plot("CvPlot::setArea updateYield complete x=%d y=%d", m_iX, m_iY);
 		}
 	}
+	if(bTraceArea) Log40x23Plot("CvPlot::setArea SUCCESS x=%d y=%d area=%d", m_iX, m_iY, getArea());
 }
 
-//	--------------------------------------------------------------------------------
 void CvPlot::setLandmass(int iNewValue)
 {
 	if(m_iLandmass != iNewValue)
@@ -10444,8 +10475,14 @@ void CvPlot::processArea(CvArea* pArea, int iChange)
 {
 	CvCity* pCity;
 	int iI, iJ;
+	const bool bTraceArea = (m_iY == 0 && m_iX < 8);
+	if(bTraceArea)
+		Log40x23Plot("CvPlot::processArea entered x=%d y=%d change=%d area=%p areaId=%d resource=%d improvement=%d owner=%d",
+			m_iX, m_iY, iChange, pArea, pArea ? pArea->GetID() : -1,
+			(int)getResourceType(), (int)getImprovementType(), (int)getOwner());
 
 	pArea->changeNumTiles(iChange);
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea tile count complete x=%d y=%d", m_iX, m_iY);
 
 	if(isOwned())
 	{
@@ -10467,36 +10504,56 @@ void CvPlot::processArea(CvArea* pArea, int iChange)
 
 	if(getResourceType() != NO_RESOURCE)
 	{
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea resource count begin x=%d y=%d resource=%d resourceInfos=%d", m_iX, m_iY, (int)getResourceType(), GC.getNumResourceInfos());
 		pArea->changeNumResources(getResourceType(), iChange);
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea resource count complete x=%d y=%d", m_iX, m_iY);
 	}
+	else if(bTraceArea)
+		Log40x23Plot("CvPlot::processArea no resource x=%d y=%d", m_iX, m_iY);
 
 	if(getImprovementType() != NO_IMPROVEMENT)
 	{
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea improvement count begin x=%d y=%d improvement=%d improvementInfos=%d", m_iX, m_iY, (int)getImprovementType(), GC.getNumImprovementInfos());
 		pArea->changeNumImprovements(getImprovementType(), iChange);
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea improvement count complete x=%d y=%d", m_iX, m_iY);
 	}
+	else if(bTraceArea)
+		Log40x23Plot("CvPlot::processArea no improvement x=%d y=%d", m_iX, m_iY);
 
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea player loop begin x=%d y=%d maxPlayers=%d", m_iX, m_iY, MAX_PLAYERS);
 	for(iI = 0; iI < MAX_PLAYERS; ++iI)
 	{
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea player begin x=%d y=%d player=%d", m_iX, m_iY, iI);
 		if(GET_PLAYER((PlayerTypes)iI).getStartingPlot() == this)
 		{
 			pArea->changeNumStartingPlots(iChange);
 		}
 
-		pArea->changeUnitsPerPlayer(((PlayerTypes)iI), (plotCount(PUF_isPlayer, iI) * iChange));
+		const int iPlayerPlotCount = plotCount(PUF_isPlayer, iI);
+		pArea->changeUnitsPerPlayer(((PlayerTypes)iI), (iPlayerPlotCount * iChange));
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea player complete x=%d y=%d player=%d plotUnits=%d", m_iX, m_iY, iI, iPlayerPlotCount);
 	}
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea player loop complete x=%d y=%d", m_iX, m_iY);
 
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea team loop begin x=%d y=%d maxTeams=%d", m_iX, m_iY, MAX_TEAMS);
 	for(iI = 0; iI < MAX_TEAMS; ++iI)
 	{
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea team begin x=%d y=%d team=%d", m_iX, m_iY, iI);
 		if(isRevealed(((TeamTypes)iI)))
 		{
 			pArea->changeNumRevealedTiles(((TeamTypes)iI), iChange);
 		}
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea team complete x=%d y=%d team=%d", m_iX, m_iY, iI);
 	}
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea team loop complete x=%d y=%d", m_iX, m_iY);
 
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea getPlotCity begin x=%d y=%d", m_iX, m_iY);
 	pCity = getPlotCity();
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea getPlotCity complete x=%d y=%d city=%p", m_iX, m_iY, pCity);
 
 	if(pCity != NULL)
 	{
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea city processing begin x=%d y=%d", m_iX, m_iY);
 		// XXX make sure all of this syncs up...
 		pArea->changeCitiesPerPlayer(pCity->getOwner(), iChange);
 		pArea->changePopulationPerPlayer(pCity->getOwner(), (pCity->getPopulation() * iChange));
@@ -10524,7 +10581,9 @@ void CvPlot::processArea(CvArea* pArea, int iChange)
 				pArea->setTargetCity(((PlayerTypes)iI), NULL);
 			}
 		}
+		if(bTraceArea) Log40x23Plot("CvPlot::processArea city processing complete x=%d y=%d", m_iX, m_iY);
 	}
+	if(bTraceArea) Log40x23Plot("CvPlot::processArea SUCCESS x=%d y=%d", m_iX, m_iY);
 }
 
 //	--------------------------------------------------------------------------------
