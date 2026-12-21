@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -26,7 +26,7 @@ public:
 	  m_iBonus(0),
 	  m_bSameEra(false),
 	  m_bUniqueEras(false),
-#if defined(MOD_API_EXTENSIONS)
+#if defined(MOD_API_EXTENSIONS_DB_COLUMNS)
 	  m_bConsecutiveEras(false),
 #endif
 	  m_bMustBeArt(false),
@@ -44,7 +44,7 @@ public:
 	int GetBonus() {return m_iBonus;};
 	CvString GetDescription() {return m_strDescription;};
 	bool IsSameEra() {return m_bSameEra;};
-#if defined(MOD_API_EXTENSIONS)
+#if defined(MOD_API_EXTENSIONS_DB_COLUMNS)
 	bool IsUniqueEras() {return m_bUniqueEras || IsConsecutiveEras();};
 	bool IsConsecutiveEras() {return m_bConsecutiveEras;};
 #else
@@ -64,7 +64,7 @@ protected:
 	CvString m_strDescription;
 	bool m_bSameEra;
 	bool m_bUniqueEras;
-#if defined(MOD_API_EXTENSIONS)
+#if defined(MOD_API_EXTENSIONS_DB_COLUMNS)
 	bool m_bConsecutiveEras;
 #endif
 	bool m_bMustBeArt;
@@ -224,7 +224,7 @@ public:
 	bool IsWater() const;
 	bool IsRiver() const;
 	bool IsFreshWater() const;
-#if defined(MOD_API_EXTENSIONS)
+#if defined(MOD_API_EXTENSIONS_DB_COLUMNS)
 	bool IsAddsFreshWater() const;
 	bool IsPurchaseOnly() const;
 #endif
@@ -462,7 +462,7 @@ private:
 	bool m_bWater;
 	bool m_bRiver;
 	bool m_bFreshWater;
-#if defined(MOD_API_EXTENSIONS)
+#if defined(MOD_API_EXTENSIONS_DB_COLUMNS)
 	bool m_bAddsFreshWater;
 	bool m_bPurchaseOnly;
 #endif
