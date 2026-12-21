@@ -146,6 +146,11 @@ bool CvDatabaseUtility::PopulateArrayByExistence(bool*& pArray, const char* szTy
 {
 	InitializeArray(pArray, MaxRows(szTypeTableName), false);
 
+	// Optional tables supplied by other mods may not exist in every BNW database.
+	// Keep the default values and skip the lookup instead of preparing invalid SQL.
+	if(!TableExists(szDataTableName))
+		return true;
+
 	std::string strKey = "_PABE_";
 	strKey.append(szTypeTableName);
 	strKey.append(szDataTableName);
@@ -219,6 +224,11 @@ bool CvDatabaseUtility::PopulateArrayByValue(int*& pArray, const char* szTypeTab
 {
 	int iSize = MaxRows(szTypeTableName);
 	InitializeArray(pArray, (iSize<iMinArraySize)?iMinArraySize:iSize, iDefaultValue);
+
+	// Optional tables supplied by other mods may not exist in every BNW database.
+	// Keep the default values and skip the lookup instead of preparing invalid SQL.
+	if(!TableExists(szDataTableName))
+		return true;
 
 	std::string strKey = "_PABV_";
 	strKey.append(szTypeTableName);
