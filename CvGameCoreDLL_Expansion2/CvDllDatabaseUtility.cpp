@@ -287,6 +287,64 @@ bool CvDllDatabaseUtility::PerformDatabasePostProcessing()
 	return true;
 }
 //------------------------------------------------------------------------------
+bool CvDllDatabaseUtility::EnsureYieldInfoRow(int iID, const char* szType, const char* szDescription)
+{
+	if(iID < 0 || szType == NULL || szDescription == NULL)
+		return false;
+
+	char szSQL[512];
+	sprintf_s(szSQL, "SELECT ID, Type FROM Yields WHERE ID = %d OR Type = '%s'", iID, szType);
+
+	bool bIdOccupied = false;
+	bool bTypeFound = false;
+	int iTypeId = -1;
+	{
+		Database::Results kExisting;
+		if(!DB.Execute(kExisting, szSQL))
+		{
+			LogMsg("40-23 compatibility: cannot inspect Yields for %s. Error: %s", szType, DB.ErrorMessage());
+			return false;
+		}
+
+		while(kExisting.Step())
+		{
+			const int iRowId = kExisting.GetInt("ID");
+			const char* szRowType = kExisting.GetText("Type");
+			if(iRowId == iID)
+				bIdOccupied = true;
+			if(szRowType != NULL && strcmp(szRowType, szType) == 0)
+			{
+				bTypeFound = true;
+				iTypeId = iRowId;
+			}
+		}
+	}
+
+	if(bIdOccupied || bTypeFound)
+	{
+		if(bIdOccupied && bTypeFound && iTypeId == iID)
+			return true;
+
+		LogMsg("40-23 compatibility: Yields slot conflict for %s. Expected ID=%d, occupied=%d, typeFound=%d, typeID=%d. Keeping existing database rows unchanged.",
+			szType, iID, bIdOccupied ? 1 : 0, bTypeFound ? 1 : 0, iTypeId);
+		return false;
+	}
+
+	sprintf_s(szSQL, "INSERT INTO Yields (ID, Type, Description) VALUES (%d, '%s', '%s')", iID, szType, szDescription);
+	Database::Results kInsert;
+	if(!DB.Execute(kInsert, szSQL))
+	{
+		LogMsg("40-23 compatibility: failed to add fallback Yields row %s at ID=%d. Error: %s",
+			szType, iID, DB.ErrorMessage());
+		return false;
+	}
+
+	LogMsg("40-23 compatibility: inserted fallback Yields row %s at ID=%d because the VMC API data row was absent.",
+		szType, iID);
+	return true;
+}
+
+//------------------------------------------------------------------------------
 bool CvDllDatabaseUtility::PrefetchGameData()
 {
 	cvStopWatch kTest("PrefetchGameData", "xml-perf.log");
@@ -386,6 +444,16 @@ bool CvDllDatabaseUtility::PrefetchGameData()
 	}
 #endif
 	PrefetchCollection(GC.getTerrainInfo(), "Terrains");
+
+	// The DLL's unified-yield enums are compiled in, but some compatible mod
+	// sets do not load the matching VMC XML rows. Ensure the fixed enum slots
+	// exist before PrefetchCollection builds its ID-indexed vector.
+#if defined(MOD_API_UNIFIED_YIELDS_TOURISM)
+	EnsureYieldInfoRow((int)YIELD_TOURISM, "YIELD_TOURISM", "TXT_KEY_YIELD_TOURISM");
+#endif
+#if defined(MOD_API_UNIFIED_YIELDS_GOLDEN_AGE)
+	EnsureYieldInfoRow((int)YIELD_GOLDEN_AGE_POINTS, "YIELD_GOLDEN_AGE_POINTS", "TXT_KEY_YIELD_GOLDEN_AGE_POINTS");
+#endif
 	PrefetchCollection(GC.getYieldInfo(), "Yields");
 
 	//Units
