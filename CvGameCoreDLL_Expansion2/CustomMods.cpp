@@ -400,6 +400,23 @@ int CustomMods::getOption(string sOption, int defValue) {
 		MOD_OPT_CACHE(EVENTS_NW_DISCOVERY);
 		MOD_OPT_CACHE(EVENTS_DIPLO_EVENTS);
 		MOD_OPT_CACHE(EVENTS_DIPLO_MODIFIERS);
+
+		// The enhanced diplomacy-modifier event requires its optional info table.
+		// Keep the event enabled when another mod supplies the table; otherwise skip
+		// only this data-driven extension rather than querying a missing table.
+		if(m_options.find("EVENTS_DIPLO_MODIFIERS") != m_options.end()
+			&& m_options["EVENTS_DIPLO_MODIFIERS"] != 0)
+		{
+			Database::Results kDiploModifiersTable;
+			if(!DB.Execute(kDiploModifiersTable,
+				"SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = 'DiploModifiers' LIMIT 1")
+				|| !kDiploModifiersTable.Step())
+			{
+				CUSTOMLOG("EVENTS_DIPLO_MODIFIERS disabled: DiploModifiers table is not present.");
+				m_options["EVENTS_DIPLO_MODIFIERS"] = 0;
+			}
+		}
+
 		MOD_OPT_CACHE(EVENTS_MINORS);
 		MOD_OPT_CACHE(EVENTS_MINORS_GIFTS);
 		MOD_OPT_CACHE(EVENTS_MINORS_INTERACTION);
