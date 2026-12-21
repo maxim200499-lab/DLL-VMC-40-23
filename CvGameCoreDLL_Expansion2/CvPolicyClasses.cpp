@@ -821,6 +821,7 @@ bool CvPolicyEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 				m_ppiGreatPersonExpendedYield[GreatPersonID][YieldID] = yield;
 			}
 		}
+		}
 	}
 	
 	kUtility.PopulateArrayByValue(m_piGoldenAgeGreatPersonRateModifier, "GreatPersons", "Policy_GoldenAgeGreatPersonRateModifier", "GreatPersonType", "PolicyType", szPolicyType, "Modifier");
@@ -4900,7 +4901,6 @@ int PolicyHelpers::GetNumFreePolicies(PolicyBranchTypes eBranch)
 			{
 				iFreePolicies = pkEntry->GetSecondAdopterFreePolicies();
 			}
-		}
 		}
 	}
 
