@@ -35,7 +35,7 @@ static void Log40x23Area(const char* szFormat, ...)
 	char szMessage[768];
 	va_list args;
 	va_start(args, szFormat);
-	vsprintf_s(szMessage, sizeof(szMessage), args);
+	vsprintf_s(szMessage, sizeof(szMessage), szFormat, args);
 	va_end(args);
 	pLog->Msg("%s", szMessage);
 }
