@@ -985,7 +985,10 @@ const CvCity* FindClosestCity(const PlayerTypes ePlayer, const CvPlot& kPlot)
 
 bool CvWorldBuilderMapLoader::InitMap()
 {
+	Log40x23WorldBuilder("WBLoader: InitMap entered before GC.getMap");
+	OutputDebugStringA("40-23 WBLoader: InitMap entered before GC.getMap\n");
 	CvMap& kMap = GC.getMap();
+	Log40x23WorldBuilder("WBLoader: GC.getMap reference acquired");
 	Log40x23WorldBuilder("WBLoader: InitMap begin map=%ux%u savedPlayers=%u savedCityStates=%u savedTeams=%u gameMajor=%u gameMinor=%u",
 		sg_kSave.GetWidth(), sg_kSave.GetHeight(), sg_kSave.GetPlayerCount(), sg_kSave.GetCityStateCount(), sg_kSave.GetTeamCount(),
 		(unsigned)MAX_MAJOR_CIVS, (unsigned)MAX_MINOR_CIVS);
