@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - ci/v90-build
+      - diagnostic/no-theming-ext-db-column
 
 permissions:
   contents: read
