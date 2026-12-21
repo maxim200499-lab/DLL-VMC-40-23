@@ -7843,6 +7843,8 @@ int CvPlot::getYield(YieldTypes eIndex) const
 //	--------------------------------------------------------------------------------
 int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnoreFeature) const
 {
+	const bool bTraceYield = (m_iX == 3 && m_iY == 0);
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield entered yield=%d team=%d ignoreFeature=%d terrain=%d feature=%d resource=%d", (int)eYield, (int)eTeam, bIgnoreFeature ? 1 : 0, (int)getTerrainType(), (int)getFeatureType(), (int)getResourceType());
 	ResourceTypes eResource;
 	int iYield;
 	ReligionTypes eMajority = NO_RELIGION;
@@ -7859,9 +7861,14 @@ int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnor
 	}
 #endif
 
-	const CvYieldInfo& kYield = *GC.getYieldInfo(eYield);
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield yield info lookup begin yield=%d", (int)eYield);
+	const CvYieldInfo* pYieldInfo = GC.getYieldInfo(eYield);
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield yield info lookup complete yield=%d info=%p", (int)eYield, pYieldInfo);
+	const CvYieldInfo& kYield = *pYieldInfo;
 
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield getWorkingCity begin yield=%d", (int)eYield);
 	CvCity* pWorkingCity = getWorkingCity();
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield getWorkingCity complete yield=%d city=%p", (int)eYield, pWorkingCity);
 	if(pWorkingCity)
 	{
 		eMajority = pWorkingCity->GetCityReligions()->GetReligiousMajority();
@@ -7876,7 +7883,9 @@ int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnor
 		iYield = 0;
 	} else
 #endif
+		if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield terrain yield lookup begin yield=%d terrain=%d", (int)eYield, (int)getTerrainType());
 		iYield = GC.getTerrainInfo(getTerrainType())->getYield(eYield);
+		if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield terrain yield lookup complete yield=%d value=%d", (int)eYield, iYield);
 
 #if defined(MOD_API_PLOT_YIELDS)
 	if (MOD_API_PLOT_YIELDS) {
@@ -8097,6 +8106,7 @@ int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnor
 	}
 #endif
 
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield SUCCESS yield=%d value=%d", (int)eYield, iYield);
 	return std::max(0, iYield);
 }
 
@@ -8307,6 +8317,8 @@ int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, Yield
 //	--------------------------------------------------------------------------------
 int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)
 {
+	const bool bTraceYield = (m_iX == 3 && m_iY == 0);
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield entered yield=%d display=%d terrain=%d plotType=%d owner=%d feature=%d resource=%d improvement=%d route=%d", (int)eYield, bDisplay ? 1 : 0, (int)getTerrainType(), (int)getPlotType(), (int)getOwner(), (int)getFeatureType(), (int)getResourceType(), (int)getImprovementType(), (int)getRouteType());
 	CvCity* pCity = 0;
 	CvCity* pWorkingCity = 0;
 	ImprovementTypes eImprovement = NO_IMPROVEMENT;
@@ -8315,7 +8327,10 @@ int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)
 	bool bCity = false;
 	int iYield = 0;
 
-	const CvYieldInfo& kYield = *GC.getYieldInfo(eYield);
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield yield info lookup begin yield=%d", (int)eYield);
+	const CvYieldInfo* pYieldInfo = GC.getYieldInfo(eYield);
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield yield info lookup complete yield=%d info=%p", (int)eYield, pYieldInfo);
+	const CvYieldInfo& kYield = *pYieldInfo;
 
 	if(bDisplay && GC.getGame().isDebugMode())
 	{
@@ -8352,7 +8367,9 @@ int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)
 		eRoute = getRouteType();
 	}
 
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield calculateNatureYield begin yield=%d player=%d", (int)eYield, (int)ePlayer);
 	iYield = calculateNatureYield(eYield, ((ePlayer != NO_PLAYER) ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM));
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield calculateNatureYield complete yield=%d value=%d", (int)eYield, iYield);
 
 #if defined(MOD_API_UNIFIED_YIELDS)
 	if (ePlayer != NO_PLAYER) {
@@ -8417,9 +8434,11 @@ int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)
 		}
 	}
 
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield before player-dependent calculation yield=%d player=%d value=%d", (int)eYield, (int)ePlayer, iYield);
 	if(ePlayer != NO_PLAYER)
 	{
 		pCity = getPlotCity();
+		if(bTraceYield) Log40x23Plot("CvPlot::calculateYield getPlotCity complete yield=%d city=%p", (int)eYield, pCity);
 
 		if(pCity != NULL)
 		{
@@ -8583,7 +8602,9 @@ int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)
 		iYield += (iTemp / 100);
 	}
 
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield plot extra yield begin yield=%d value=%d", (int)eYield, iYield);
 	iYield += GC.getGame().getPlotExtraYield(m_iX, m_iY, eYield);
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield plot extra yield complete yield=%d value=%d", (int)eYield, iYield);
 
 	if(ePlayer != NO_PLAYER)
 	{
@@ -8604,6 +8625,7 @@ int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)
 		}
 	}
 
+	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield SUCCESS yield=%d value=%d", (int)eYield, iYield);
 	return std::max(0, iYield);
 }
 
