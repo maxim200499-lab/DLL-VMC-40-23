@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -1545,6 +1545,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	if (MOD_API_UNIFIED_YIELDS && MOD_API_PLOT_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiPlotYieldChanges, "Plots", "Yields");
+		if(kUtility.TableExists("Trait_PlotYieldChanges") && m_ppiPlotYieldChanges != NULL)
+		{
+
 
 		std::string strKey("Trait_PlotYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1553,6 +1556,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Plots.ID as PlotID, Yields.ID as YieldID, Yield from Trait_PlotYieldChanges inner join Plots on Plots.Type = PlotType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1563,6 +1568,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 
 			m_ppiPlotYieldChanges[PlotID][YieldID] = yield;
 		}
+		}
+		}
 	}
 #endif
 
@@ -1571,6 +1578,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiBuildingClassYieldChanges, "BuildingClasses", "Yields");
+		if(kUtility.TableExists("Trait_BuildingClassYieldChanges") && m_ppiBuildingClassYieldChanges != NULL)
+		{
+
 
 		std::string strKey("Trait_BuildingClassYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1579,6 +1589,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select BuildingClasses.ID as BuildingClassID, Yields.ID as YieldID, YieldChange from Trait_BuildingClassYieldChanges inner join BuildingClasses on BuildingClasses.Type = BuildingClassType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1588,6 +1600,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			const int yield = pResults->GetInt(2);
 
 			m_ppiBuildingClassYieldChanges[BuildingClassID][YieldID] = yield;
+		}
+		}
 		}
 	}
 
@@ -1600,6 +1614,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiFeatureYieldChanges, "Features", "Yields");
+		if(kUtility.TableExists("Trait_FeatureYieldChanges") && m_ppiFeatureYieldChanges != NULL)
+		{
+
 
 		std::string strKey("Trait_FeatureYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1608,6 +1625,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Trait_FeatureYieldChanges inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1618,12 +1637,17 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 
 			m_ppiFeatureYieldChanges[FeatureID][YieldID] = yield;
 		}
+		}
+		}
 	}
 	
 	//ResourceYieldChanges
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiResourceYieldChanges, "Resources", "Yields");
+		if(kUtility.TableExists("Trait_ResourceYieldChanges") && m_ppiResourceYieldChanges != NULL)
+		{
+
 
 		std::string strKey("Trait_ResourceYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1632,6 +1656,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Resources.ID as ResourceID, Yields.ID as YieldID, Yield from Trait_ResourceYieldChanges inner join Resources on Resources.Type = ResourceType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1642,12 +1668,17 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 
 			m_ppiResourceYieldChanges[ResourceID][YieldID] = yield;
 		}
+		}
+		}
 	}
 	
 	//TerrainYieldChanges
 	if (MOD_API_UNIFIED_YIELDS)
 	{
 		kUtility.Initialize2DArray(m_ppiTerrainYieldChanges, "Terrains", "Yields");
+		if(kUtility.TableExists("Trait_TerrainYieldChanges") && m_ppiTerrainYieldChanges != NULL)
+		{
+
 
 		std::string strKey("Trait_TerrainYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1656,6 +1687,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Terrains.ID as TerrainID, Yields.ID as YieldID, Yield from Trait_TerrainYieldChanges inner join Terrains on Terrains.Type = TerrainType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1665,6 +1698,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			const int yield = pResults->GetInt(2);
 
 			m_ppiTerrainYieldChanges[TerrainID][YieldID] = yield;
+		}
+		}
 		}
 	}
 	
@@ -1676,6 +1711,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	//TradeRouteYieldChange
 	{
 		kUtility.Initialize2DArray(m_ppiTradeRouteYieldChange, "Domains", "Yields");
+		if(kUtility.TableExists("Trait_TradeRouteYieldChange") && m_ppiTradeRouteYieldChange != NULL)
+		{
+
 
 		std::string strKey("Building_TradeRouteYieldChange");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1684,6 +1722,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Domains.ID as DomainID, Yields.ID as YieldID, Yield from Trait_TradeRouteYieldChange inner join Domains on Domains.Type = DomainType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1693,6 +1733,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			const int yield = pResults->GetInt(2);
 
 			m_ppiTradeRouteYieldChange[DomainID][YieldID] = yield;
+		}
+		}
 		}
 	}
 #endif
@@ -1724,6 +1766,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	//GreatPersonExpendedYield
 	{
 		kUtility.Initialize2DArray(m_ppiGreatPersonExpendedYield, "GreatPersons", "Yields");
+		if(kUtility.TableExists("Trait_GreatPersonExpendedYield") && m_ppiGreatPersonExpendedYield != NULL)
+		{
+
 
 		std::string strKey("Trait_GreatPersonExpendedYield");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1732,6 +1777,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select GreatPersons.ID as GreatPersonID, Yields.ID as YieldID, Yield from Trait_GreatPersonExpendedYield inner join GreatPersons on GreatPersons.Type = GreatPersonType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1742,6 +1789,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 
 			m_ppiGreatPersonExpendedYield[GreatPersonID][YieldID] = yield;
 		}
+		}
+		}
 	}
 
 	kUtility.PopulateArrayByValue(m_piGoldenAgeGreatPersonRateModifier, "GreatPersons", "Trait_GoldenAgeGreatPersonRateModifier", "GreatPersonType", "TraitType", szTraitType, "Modifier");
@@ -1749,6 +1798,9 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 	//CityYieldFromUnimprovedFeature
 	{
 		kUtility.Initialize2DArray(m_ppiCityYieldFromUnimprovedFeature, "Features", "Yields");
+		if(kUtility.TableExists("Trait_CityYieldFromUnimprovedFeature") && m_ppiCityYieldFromUnimprovedFeature != NULL)
+		{
+
 
 		std::string strKey("Trait_CityYieldFromUnimprovedFeature");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1757,6 +1809,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Trait_CityYieldFromUnimprovedFeature inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1767,12 +1821,17 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 
 			m_ppiCityYieldFromUnimprovedFeature[FeatureID][YieldID] = yield;
 		}
+		}
+		}
 	}
 #endif
 
 	//UnimprovedFeatureYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiUnimprovedFeatureYieldChanges, "Features", "Yields");
+		if(kUtility.TableExists("Trait_UnimprovedFeatureYieldChanges") && m_ppiUnimprovedFeatureYieldChanges != NULL)
+		{
+
 
 		std::string strKey("Trait_UnimprovedFeatureYieldChanges");
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -1781,6 +1840,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			pResults = kUtility.PrepareResults(strKey, "select Features.ID as FeatureID, Yields.ID as YieldID, Yield from Trait_UnimprovedFeatureYieldChanges inner join Features on Features.Type = FeatureType inner join Yields on Yields.Type = YieldType where TraitType = ?");
 		}
 
+		if(pResults != NULL)
+		{
 		pResults->Bind(1, szTraitType);
 
 		while(pResults->Step())
@@ -1790,6 +1851,8 @@ bool CvTraitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& 
 			const int yield = pResults->GetInt(2);
 
 			m_ppiUnimprovedFeatureYieldChanges[FeatureID][YieldID] = yield;
+		}
+		}
 		}
 	}
 
