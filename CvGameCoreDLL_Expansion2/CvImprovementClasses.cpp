@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -427,6 +427,8 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 	//TechYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiTechYieldChanges, iNumTechs, iNumYields);
+		if(kUtility.TableExists("Improvement_TechYieldChanges") && m_ppiTechYieldChanges != NULL)
+		{
 
 		std::string strKey = "Improvements - TechYieldChanges";
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -435,7 +437,9 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 			pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Technologies.ID as TechID, Yield from Improvement_TechYieldChanges inner join Yields on YieldType = Yields.Type inner join Technologies on TechType = Technologies.Type where ImprovementType = ?");
 		}
 
-		pResults->Bind(1, szImprovementType, lenImprovementType, false);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szImprovementType, lenImprovementType, false);
 
 		while(pResults->Step())
 		{
@@ -449,11 +453,15 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 
 			m_ppiTechYieldChanges[tech_idx][yield_idx] = yield;
 		}
-	}
+		}
+			}
+}
 
 	//TechNoFreshWaterYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiTechNoFreshWaterYieldChanges, iNumTechs, iNumYields);
+		if(kUtility.TableExists("Improvement_TechNoFreshWaterYieldChanges") && m_ppiTechNoFreshWaterYieldChanges != NULL)
+		{
 
 		std::string strKey = "Improvements - TechNoFreshWaterYieldChanges";
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -462,7 +470,9 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 			pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Technologies.ID as TechID, Yield from Improvement_TechNoFreshWaterYieldChanges inner join Yields on YieldType = Yields.Type inner join Technologies on TechType = Technologies.Type where ImprovementType = ?");
 		}
 
-		pResults->Bind(1, szImprovementType, lenImprovementType, false);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szImprovementType, lenImprovementType, false);
 
 		while(pResults->Step())
 		{
@@ -479,11 +489,15 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 
 		pResults->Reset();
 
-	}
+		}
+			}
+}
 
 	//TechFreshWaterYieldChanges
 	{
 		kUtility.Initialize2DArray(m_ppiTechFreshWaterYieldChanges, iNumTechs, iNumYields);
+		if(kUtility.TableExists("Improvement_TechFreshWaterYieldChanges") && m_ppiTechFreshWaterYieldChanges != NULL)
+		{
 
 		std::string strKey = "Improvements - TechFreshWaterYieldChanges";
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -492,7 +506,9 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 			pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Technologies.ID as TechID, Yield from Improvement_TechFreshWaterYieldChanges inner join Yields on YieldType = Yields.Type inner join Technologies on TechType = Technologies.Type where ImprovementType = ?");
 		}
 
-		pResults->Bind(1, szImprovementType, lenImprovementType, false);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szImprovementType, lenImprovementType, false);
 
 		while(pResults->Step())
 		{
@@ -509,12 +525,16 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 
 		pResults->Reset();
 
-	}
+		}
+			}
+}
 
 	//RouteYieldChanges
 	{
 		const int iNumRoutes = kUtility.MaxRows("Routes");
 		kUtility.Initialize2DArray(m_ppiRouteYieldChanges, iNumRoutes, iNumYields);
+		if(kUtility.TableExists("Improvement_RouteYieldChanges") && m_ppiRouteYieldChanges != NULL)
+		{
 
 		std::string strKey = "Improvements - RouteYieldChanges";
 		Database::Results* pResults = kUtility.GetResults(strKey);
@@ -523,7 +543,9 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 			pResults = kUtility.PrepareResults(strKey, "select Yields.ID as YieldID, Routes.ID as RouteID, Yield from Improvement_RouteYieldChanges inner join Yields on YieldType = Yields.Type inner join Routes on RouteType = Routes.Type where ImprovementType = ?;");
 		}
 
-		pResults->Bind(1, szImprovementType, lenImprovementType, false);
+				if(pResults != NULL)
+		{
+pResults->Bind(1, szImprovementType, lenImprovementType, false);
 
 		while(pResults->Step())
 		{
@@ -540,7 +562,9 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 
 		pResults->Reset();
 
-	}
+		}
+			}
+}
 
 	return true;
 }
