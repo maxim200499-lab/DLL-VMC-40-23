@@ -694,6 +694,15 @@ bool CvGame::InitPlayers()
 			return false;
 		}
 
+		for(int iExistingMinor = 0; iExistingMinor < (int)aeMinorCivPool.size(); ++iExistingMinor)
+		{
+			if(aeMinorCivPool[iExistingMinor] == (MinorCivTypes)iMinorCivType)
+			{
+				CvAssertMsg(false, "The configured city-state pool contains a duplicate type.");
+				return false;
+			}
+		}
+
 		aeMinorCivPool.push_back((MinorCivTypes)iMinorCivType);
 	}
 
