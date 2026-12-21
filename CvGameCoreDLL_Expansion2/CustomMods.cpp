@@ -177,24 +177,49 @@ int CustomMods::eventAccumulator(int &iValue, const char* szName, CvLuaArgsHandl
 // Based on code in CvDllDatabaseUtility::PerformDatabasePostProcessing()
 void CustomMods::prefetchCache() {
 	Database::Connection* db = GC.GetGameDatabase();
+	if (db == NULL) {
+		return;
+	}
+
+	// These support tables are supplied by the VMC/Community Patch SQL layer.
+	// Some compatible mod setups do not create them; treat them as optional.
+	Database::Results kOptionsTable;
+	if (!db->Execute(kOptionsTable,
+		"SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'CustomModOptions' LIMIT 1")
+		|| !kOptionsTable.Step()) {
+		return;
+	}
+
 	db->BeginTransaction();
 
 	Database::Results kInsert;
-	db->Execute(kInsert, "INSERT OR REPLACE INTO CustomModOptions(Name, Value) VALUES(?, ?)");
+	const bool bInsertReady = db->Execute(kInsert,
+		"INSERT OR REPLACE INTO CustomModOptions(Name, Value) VALUES(?, ?)");
 
-	Database::Results kPostDefines;
-	db->SelectAll(kPostDefines, "CustomModPostDefines");
-	while (kPostDefines.Step()) {
-		Database::Results kLookup;
-		char szSQL[512];
-		sprintf_s(szSQL, "select ROWID from %s where Type = '%s' LIMIT 1", kPostDefines.GetText("Table"), kPostDefines.GetText("Type"));
+	Database::Results kPostDefinesTable;
+	const bool bHasPostDefines = db->Execute(kPostDefinesTable,
+		"SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'CustomModPostDefines' LIMIT 1")
+		&& kPostDefinesTable.Step();
 
-		if (db->Execute(kLookup, szSQL)) {
-			if (kLookup.Step()) {
-				kInsert.Bind(1, kPostDefines.GetText("Name"));
-				kInsert.Bind(2, kLookup.GetInt(0));
-				kInsert.Step();
-				kInsert.Reset();
+	if (bInsertReady && bHasPostDefines) {
+		Database::Results kPostDefines;
+		if (db->SelectAll(kPostDefines, "CustomModPostDefines")) {
+			while (kPostDefines.Step()) {
+				Database::Results kLookup;
+				char szSQL[512];
+				const char* szTable = kPostDefines.GetText("Table");
+				const char* szType = kPostDefines.GetText("Type");
+				if (szTable == NULL || szType == NULL) {
+					continue;
+				}
+				sprintf_s(szSQL, "select ROWID from %s where Type = '%s' LIMIT 1", szTable, szType);
+
+				if (db->Execute(kLookup, szSQL) && kLookup.Step()) {
+					kInsert.Bind(1, kPostDefines.GetText("Name"));
+					kInsert.Bind(2, kLookup.GetInt(0));
+					kInsert.Step();
+					kInsert.Reset();
+				}
 			}
 		}
 	}
@@ -222,10 +247,18 @@ int CustomMods::getOption(string sOption, int defValue) {
 	if (!m_bInit) {
 		const char* szBadPrefix = "MOD_";
 
-		Database::Results kResults;
-		DB.SelectAll(kResults, MOD_DB_TABLE);
+		Database::Results kOptionsTable;
+		if (!DB.Execute(kOptionsTable,
+			"SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'CustomModOptions' LIMIT 1")
+			|| !kOptionsTable.Step()) {
+			// With no options table, every VMC option falls back to its declared default.
+			m_bInit = true;
+			return defValue;
+		}
 
-		while (kResults.Step()) {
+		Database::Results kResults;
+		if (DB.SelectAll(kResults, MOD_DB_TABLE)) {
+			while (kResults.Step()) {
 			const char* szName = kResults.GetText(MOD_DB_COL_NAME);
 			const int iDbUpdates = kResults.GetInt(MOD_DB_COL_DBUPDATES);
 			int iValue = kResults.GetInt(MOD_DB_COL_VALUE);
@@ -271,6 +304,7 @@ int CustomMods::getOption(string sOption, int defValue) {
 
 			CUSTOMLOG("%s: %s = %d", (bPrefixError ? "PREFIX ERROR" : "Cache"), szName, iValue);
 			m_options[string(szName)] = iValue;
+			}
 		}
 
 		MOD_OPT_CACHE(GLOBAL_EARLY_COOP_WAR_LOCK);
