@@ -1715,7 +1715,7 @@ pResults->Bind(1, szTraitType);
 		if(kUtility.TableExists("Trait_TradeRouteYieldChange") && m_ppiTradeRouteYieldChange != NULL)
 		{
 
-			std::string strKey("Building_TradeRouteYieldChange");
+			std::string strKey("Trait_TradeRouteYieldChange");
 			Database::Results* pResults = kUtility.GetResults(strKey);
 			if(pResults == NULL)
 			{
