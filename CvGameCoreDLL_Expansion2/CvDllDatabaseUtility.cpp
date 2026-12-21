@@ -370,7 +370,15 @@ bool CvDllDatabaseUtility::PrefetchGameData()
 #endif
 #if defined(MOD_API_UNIFIED_YIELDS)
 	if (MOD_API_UNIFIED_YIELDS) {
-		PrefetchCollection(GC.getGreatPersonInfo(), "GreatPersons");
+		// GreatPersons is an optional VMC table; keep the API active only when
+		// another mod supplies its backing table.
+		Database::Results kGreatPersonsTable;
+		if(DB.Execute(kGreatPersonsTable,
+			"SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = 'GreatPersons' LIMIT 1")
+			&& kGreatPersonsTable.Step())
+		{
+			PrefetchCollection(GC.getGreatPersonInfo(), "GreatPersons");
+		}
 	}
 #endif
 	PrefetchCollection(GC.getTerrainInfo(), "Terrains");
