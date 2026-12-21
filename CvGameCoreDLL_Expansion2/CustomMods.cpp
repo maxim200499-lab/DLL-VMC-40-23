@@ -455,6 +455,8 @@ int CustomMods::getOption(string sOption, int defValue) {
 		MOD_OPT_CACHE(API_RELIGION);
 		MOD_OPT_CACHE(API_PLOT_BASED_DAMAGE);
 		MOD_OPT_CACHE(API_PLOT_YIELDS);
+		// Stock BNW has no Policy_FeatureYieldChanges tables; disable this optional VMC API for compatibility.
+		m_bAPI_PLOT_YIELDS = false;
 		MOD_OPT_CACHE(API_ACHIEVEMENTS);
 		MOD_OPT_CACHE(API_EXTENSIONS);
 		MOD_OPT_CACHE(API_LUA_EXTENSIONS);
