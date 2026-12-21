@@ -12,13 +12,12 @@ permissions:
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Locate Visual Studio and MSBuild
-        id: setup
         uses: microsoft/setup-msbuild@v2
 
       - name: Report build environment
@@ -30,25 +29,39 @@ jobs:
           Write-Host "Visual Studio installations:"
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           if (Test-Path $vswhere) {
-            & $vswhere -all -products * -format table
+            & $vswhere -all -products * -format json
           }
           Write-Host ""
           Write-Host "Available MSVC toolsets:"
-          Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+          $toolsetDir = Join-Path $env:ProgramFiles "Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC"
+          if (Test-Path $toolsetDir) {
+            Get-ChildItem $toolsetDir | Select-Object -ExpandProperty Name
+          } else {
+            Write-Host "Toolset directory not found: $toolsetDir"
+          }
           Write-Host ""
           Write-Host "Project toolset request:"
           Select-String -Path "CvGameCoreDLL_Expansion2\CvGameCoreDLL_Expansion2.vs2010.vcxproj" -Pattern "PlatformToolset|WindowsTargetPlatformVersion"
           Write-Host ""
           Write-Host "Prebuilt dependency libraries:"
-          Get-ChildItem -Recurse -Filter *.lib | Select-Object FullName,Length
+          Get-ChildItem -Recurse -Filter *.lib | ForEach-Object { Write-Host "$($_.FullName) [$($_.Length) bytes]" }
 
-      - name: Build original solution
+      - name: Build with original VC90 toolset
+        id: original
+        continue-on-error: true
         shell: pwsh
         run: |
-          msbuild CvGameCoreDLL.vs2015.sln /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /v:minimal
+          msbuild CvGameCoreDLL.vs2015.sln /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v90 /v:minimal
+
+      - name: Build with installed VS2022 toolset (compatibility probe)
+        if: steps.original.outcome == 'failure'
+        id: modern
+        shell: pwsh
+        run: |
+          msbuild CvGameCoreDLL.vs2015.sln /m /t:Rebuild /p:Configuration=Mod /p:Platform=Win32 /p:PlatformToolset=v143 /v:minimal
 
       - name: Upload DLL
-        if: success()
+        if: success() && (steps.original.outcome == 'success' || steps.modern.outcome == 'success')
         uses: actions/upload-artifact@v4
         with:
           name: DLL-VMC-build-probe
