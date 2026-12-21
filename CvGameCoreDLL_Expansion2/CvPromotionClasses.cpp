@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -582,57 +582,64 @@ bool CvPromotionEntry::CacheResults(Database::Results& kResults, CvDatabaseUtili
 	}
 
 #if defined(MOD_API_UNIFIED_YIELDS)
-	//UnitPromotions_YieldFromKills
+	//UnitPromotions_YieldFromKills is an optional unified-yields extension table.
+	//Keep the default zero values when it is not supplied by the active database/mod set.
 	{
 		kUtility.InitializeArray(m_piYieldFromKills, NUM_YIELD_TYPES, 0);
 
-		std::string sqlKey = "UnitPromotions_YieldFromKills";
-		Database::Results* pResults = kUtility.GetResults(sqlKey);
-		if(pResults == NULL)
+		if(kUtility.TableExists("UnitPromotions_YieldFromKills"))
 		{
-			const char* szSQL = "select Yields.ID as YieldID, UnitPromotions_YieldFromKills.* from UnitPromotions_YieldFromKills inner join Yields on YieldType = Yields.Type where PromotionType = ?";
-			pResults = kUtility.PrepareResults(sqlKey, szSQL);
-		}
+			std::string sqlKey = "UnitPromotions_YieldFromKills";
+			Database::Results* pResults = kUtility.GetResults(sqlKey);
+			if(pResults == NULL)
+			{
+				const char* szSQL = "select Yields.ID as YieldID, UnitPromotions_YieldFromKills.* from UnitPromotions_YieldFromKills inner join Yields on YieldType = Yields.Type where PromotionType = ?";
+				pResults = kUtility.PrepareResults(sqlKey, szSQL);
+			}
 
-		CvAssert(pResults);
-		if(!pResults) return false;
+			if(pResults != NULL)
+			{
+				pResults->Bind(1, szPromotionType);
 
-		pResults->Bind(1, szPromotionType);
+				while(pResults->Step())
+				{
+					const int iYieldID = pResults->GetInt("YieldID");
+					CvAssert(iYieldID > -1 && iYieldID < iNumYields);
 
-		while(pResults->Step())
-		{
-			const int iYieldID = pResults->GetInt("YieldID");
-			CvAssert(iYieldID > -1 && iYieldID < iNumYields);
-
-			const int iYield = pResults->GetInt("Yield");
-			m_piYieldFromKills[iYieldID] = iYield;
+					const int iYield = pResults->GetInt("Yield");
+					m_piYieldFromKills[iYieldID] = iYield;
+				}
+			}
 		}
 	}
 
-	//UnitPromotions_YieldFromBarbarianKills
+	//UnitPromotions_YieldFromBarbarianKills is optional as well.
 	{
 		kUtility.InitializeArray(m_piYieldFromBarbarianKills, NUM_YIELD_TYPES, 0);
 
-		std::string sqlKey = "UnitPromotions_YieldFromBarbarianKills";
-		Database::Results* pResults = kUtility.GetResults(sqlKey);
-		if(pResults == NULL)
+		if(kUtility.TableExists("UnitPromotions_YieldFromBarbarianKills"))
 		{
-			const char* szSQL = "select Yields.ID as YieldID, UnitPromotions_YieldFromBarbarianKills.* from UnitPromotions_YieldFromBarbarianKills inner join Yields on YieldType = Yields.Type where PromotionType = ?";
-			pResults = kUtility.PrepareResults(sqlKey, szSQL);
-		}
+			std::string sqlKey = "UnitPromotions_YieldFromBarbarianKills";
+			Database::Results* pResults = kUtility.GetResults(sqlKey);
+			if(pResults == NULL)
+			{
+				const char* szSQL = "select Yields.ID as YieldID, UnitPromotions_YieldFromBarbarianKills.* from UnitPromotions_YieldFromBarbarianKills inner join Yields on YieldType = Yields.Type where PromotionType = ?";
+				pResults = kUtility.PrepareResults(sqlKey, szSQL);
+			}
 
-		CvAssert(pResults);
-		if(!pResults) return false;
+			if(pResults != NULL)
+			{
+				pResults->Bind(1, szPromotionType);
 
-		pResults->Bind(1, szPromotionType);
+				while(pResults->Step())
+				{
+					const int iYieldID = pResults->GetInt("YieldID");
+					CvAssert(iYieldID > -1 && iYieldID < iNumYields);
 
-		while(pResults->Step())
-		{
-			const int iYieldID = pResults->GetInt("YieldID");
-			CvAssert(iYieldID > -1 && iYieldID < iNumYields);
-
-			const int iYield = pResults->GetInt("Yield");
-			m_piYieldFromBarbarianKills[iYieldID] = iYield;
+					const int iYield = pResults->GetInt("Yield");
+					m_piYieldFromBarbarianKills[iYieldID] = iYield;
+				}
+			}
 		}
 	}
 #endif
