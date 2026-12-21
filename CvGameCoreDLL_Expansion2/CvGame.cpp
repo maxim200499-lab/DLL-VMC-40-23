@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -390,7 +390,10 @@ void CvGame::init(HandicapTypes eHandicap)
 //	--------------------------------------------------------------------------------
 bool CvGame::init2()
 {
-	InitPlayers();
+	if(!InitPlayers())
+	{
+		return false;
+	}
 
 	CvGameInitialItemsOverrides kItemOverrides;
 	if(!InitMap(kItemOverrides))
@@ -554,7 +557,7 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 	return true;
 }
 //------------------------------------------------------------------------------
-void CvGame::InitPlayers()
+bool CvGame::InitPlayers()
 {
 	PlayerColorTypes aePlayerColors[REALLY_MAX_PLAYERS];
 	bool bValid;
@@ -640,6 +643,81 @@ void CvGame::InitPlayers()
 		iNumMinors = kWorldInfo.getDefaultMinorCivs();
 	}
 
+#if defined(MOD_GLOBAL_MAX_MAJOR_CIVS)
+	// This build uses 40 major slots and 23 minor-civ slots. The vanilla
+	// pre-game array keeps its original 22-major offset, so write the shuffled
+	// minor-civ pool into pre-game slots 22..44.
+	const char* aszAllowedMinorCivTypes[] =
+	{
+		"MINOR_CIV_ANTANANARIVO",
+		"MINOR_CIV_JERUSALEM",
+		"MINOR_CIV_KIEV",
+		"MINOR_CIV_RIGA",
+		"MINOR_CIV_ZANZIBAR",
+		"MINOR_CIV_MBANZA_KONGO",
+		"MINOR_CIV_IFE",
+		"MINOR_CIV_MANILA",
+		"MINOR_CIV_QUEBEC_CITY",
+		"MINOR_CIV_CAHOKIA",
+		"MINOR_CIV_BUENOS_AIRES",
+		"MINOR_CIV_BELGRADE",
+		"MINOR_CIV_BUCHAREST",
+		"MINOR_CIV_HANOI",
+		"MINOR_CIV_YEREVAN",
+		"MINOR_CIV_COLOMBO",
+		"MINOR_CIV_LA_VENTA",
+		"MINOR_CIV_SAMARKAND",
+		"MINOR_CIV_KABUL",
+		"MINOR_CIV_KATHMANDU",
+		"MINOR_CIV_SIOUX",
+		"MINOR_CIV_HARAPPA",
+		"MINOR_CIV_CHEYENNE"
+	};
+
+	const int iAllowedMinorCivCount = sizeof(aszAllowedMinorCivTypes) / sizeof(aszAllowedMinorCivTypes[0]);
+	if(iAllowedMinorCivCount != MAX_MINOR_CIVS)
+	{
+		CvAssertMsg(false, "The configured minor-civ pool size does not match MAX_MINOR_CIVS.");
+		return false;
+	}
+
+	std::vector<MinorCivTypes> aeMinorCivPool;
+	aeMinorCivPool.reserve(iAllowedMinorCivCount);
+
+	for(int iMinor = 0; iMinor < iAllowedMinorCivCount; ++iMinor)
+	{
+		const int iMinorCivType = GC.getInfoTypeForString(aszAllowedMinorCivTypes[iMinor], true);
+		if(iMinorCivType < 0 || iMinorCivType >= GC.getNumMinorCivInfos()
+			|| GC.getMinorCivInfo((MinorCivTypes)iMinorCivType) == NULL)
+		{
+			CvAssertMsg(false, "A required city-state type from the configured 40+23 pool is missing.");
+			return false;
+		}
+
+		aeMinorCivPool.push_back((MinorCivTypes)iMinorCivType);
+	}
+
+	// Fisher-Yates shuffle using the synchronized game RNG.
+	for(int iMinor = iAllowedMinorCivCount - 1; iMinor > 0; --iMinor)
+	{
+		const int iSwapWith = getJonRandNum(iMinor + 1, "Shuffling configured city-state pool");
+		const MinorCivTypes eTemp = aeMinorCivPool[iMinor];
+		aeMinorCivPool[iMinor] = aeMinorCivPool[iSwapWith];
+		aeMinorCivPool[iSwapWith] = eTemp;
+	}
+
+	const int iPreGameMinorOffset = MAX_PREGAME_MAJOR_CIVS - MAX_MAJOR_CIVS;
+	for(int iMinor = 0; iMinor < iAllowedMinorCivCount; ++iMinor)
+	{
+		const PlayerTypes ePreGameMinorSlot = (PlayerTypes)(MAX_MAJOR_CIVS + iMinor + iPreGameMinorOffset);
+		CvPreGame::setMinorCivType(ePreGameMinorSlot, aeMinorCivPool[iMinor]);
+	}
+
+	// Capacity is 23 and this build always activates the complete configured pool.
+	iNumMinors = MAX_MINOR_CIVS;
+	CvPreGame::setNumMinorCivs(iNumMinors);
+#endif
+
 	PlayerTypes eMinorPlayer;
 
 	// Players
@@ -702,6 +780,7 @@ void CvGame::InitPlayers()
 
 		kPlayer.init(ePlayer);
 	}
+	return true;
 }
 
 //	--------------------------------------------------------------------------------
