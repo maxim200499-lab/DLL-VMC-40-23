@@ -68,6 +68,24 @@
 // must be included after all other headers
 #include "LintFree.h"
 
+#include <stdarg.h>
+
+// Temporary startup diagnostics for the 40-major / 23-city-state compatibility build.
+static void Log40x23(const char* szFormat, ...)
+{
+	FILogFile* pLog = LOGFILEMGR.GetLog("40-23-init.log", FILogFile::kDontTimeStamp);
+	if(pLog == NULL)
+		return;
+
+	char szMessage[512];
+	va_list args;
+	va_start(args, szFormat);
+	vsprintf_s(szMessage, sizeof(szMessage), szFormat, args);
+	va_end(args);
+	pLog->Msg("%s", szMessage);
+}
+
+
 //------------------------------------------------------------------------------
 // CvGame Version History
 // Version 1 
@@ -390,29 +408,41 @@ void CvGame::init(HandicapTypes eHandicap)
 //	--------------------------------------------------------------------------------
 bool CvGame::init2()
 {
+	Log40x23("init2: begin");
 	if(!InitPlayers())
 	{
+		Log40x23("init2: InitPlayers returned false");
 		return false;
 	}
+	Log40x23("init2: InitPlayers complete");
 
 	CvGameInitialItemsOverrides kItemOverrides;
+	Log40x23("init2: calling InitMap");
 	if(!InitMap(kItemOverrides))
 	{
+		Log40x23("init2: InitMap returned false");
 		return false;
 	}
+	Log40x23("init2: InitMap complete");
 
 	initDiplomacy();
+	Log40x23("init2: initDiplomacy complete");
 	setInitialItems(kItemOverrides);
+	Log40x23("init2: setInitialItems complete");
 
 	if(CvPreGame::isWBMapScript() && !CvPreGame::mapNoPlayers())
 	{
+		Log40x23("init2: calling WorldBuilderMapLoader::SetInitialItems");
 		CvWorldBuilderMapLoader::SetInitialItems(false);
+		Log40x23("init2: WorldBuilderMapLoader::SetInitialItems complete");
 	}
 
 	CheckGenerateArchaeology();
+	Log40x23("init2: CheckGenerateArchaeology complete");
 
 	initScoreCalculation();
 	setFinalInitialized(true);
+	Log40x23("init2: SUCCESS");
 
 #if defined(MOD_EVENTS_TERRAFORMING)
 	if (MOD_EVENTS_TERRAFORMING) {
@@ -446,6 +476,7 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 {
 	CvMap& kMap = GC.getMap();
 	const bool bWBSave = CvPreGame::isWBMapScript();
+	Log40x23("InitMap: begin WB=%d map=%s", bWBSave ? 1 : 0, CvPreGame::mapScriptName().c_str());
 	if(bWBSave)
 	{
 		const CvWorldBuilderMapLoaderMapInfo& kWBMapInfo =
@@ -453,6 +484,7 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 
 		if(kWBMapInfo.uiWidth * kWBMapInfo.uiHeight != 0)
 		{
+			Log40x23("InitMap: WB dimensions=%u x %u", kWBMapInfo.uiWidth, kWBMapInfo.uiHeight);
 			CvMapInitData kMapInitData;
 			kMapInitData.m_bWrapX = kWBMapInfo.bWorldWrap;
 			kMapInitData.m_bWrapY = false;
@@ -462,8 +494,11 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 
 			CvBarbarians::MapInit(kMap.numPlots());
 
+			Log40x23("InitMap: calling WorldBuilderMapLoader::InitMap");
 			CvWorldBuilderMapLoader::InitMap();
+			Log40x23("InitMap: WorldBuilderMapLoader::InitMap complete");
 			CvWorldBuilderMapLoader::ValidateTerrain();
+			Log40x23("InitMap: ValidateTerrain complete");
 
 			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
 			if(pkScriptSystem != NULL)
@@ -471,9 +506,13 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 				lua_State* L = pkScriptSystem->CreateLuaThread("WorldBuilderMapLoader");
 				if(L != NULL)
 				{
-					lua_cpcall(L, &WorldBuilderMapLoaderAddRandomItems, 0);
-					lua_cpcall(L, &WorldBuilderMapLoaderLoadModData, 0);
-					lua_cpcall(L, &WorldBuilderMapLoaderRunPostProcessScript, 0);
+					Log40x23("InitMap: Lua thread created; AddRandomItems");
+					const int iRandomItemsResult = lua_cpcall(L, &WorldBuilderMapLoaderAddRandomItems, 0);
+					Log40x23("InitMap: AddRandomItems result=%d", iRandomItemsResult);
+					const int iModDataResult = lua_cpcall(L, &WorldBuilderMapLoaderLoadModData, 0);
+					Log40x23("InitMap: LoadModData result=%d", iModDataResult);
+					const int iPostProcessResult = lua_cpcall(L, &WorldBuilderMapLoaderRunPostProcessScript, 0);
+					Log40x23("InitMap: RunPostProcessScript result=%d", iPostProcessResult);
 
 					pkScriptSystem->FreeLuaThread(L);
 				}
@@ -521,10 +560,13 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 
 	// Run this for all maps because a map should never crash the game on
 	// load regardless of where that map came from.  (The map scripts are mod-able after all!!!)
+	Log40x23("InitMap: calling ValidateCoast");
 	CvWorldBuilderMapLoader::ValidateCoast();
+	Log40x23("InitMap: ValidateCoast complete");
 
 	// Update some cached values
 	GC.getMap().updateAdjacency();
+	Log40x23("InitMap: updateAdjacency complete");
 
 	// Set all the observer teams to be able to see all the plots
 	for(int iI = 0; iI < MAX_PLAYERS; iI++)
@@ -554,6 +596,7 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 		}
 	}
 
+	Log40x23("InitMap: SUCCESS");
 	return true;
 }
 //------------------------------------------------------------------------------
@@ -562,6 +605,7 @@ bool CvGame::InitPlayers()
 	PlayerColorTypes aePlayerColors[REALLY_MAX_PLAYERS];
 	bool bValid;
 	int iI, iJ, iK, iL;
+	Log40x23("InitPlayers: begin major=%d minor=%d civPlayers=%d players=%d", MAX_MAJOR_CIVS, MAX_MINOR_CIVS, MAX_CIV_PLAYERS, MAX_PLAYERS);
 
 	for(iI = 0; iI < MAX_TEAMS; iI++)
 	{
@@ -569,6 +613,7 @@ bool CvGame::InitPlayers()
 		CvTeam& kTeam = GET_TEAM(eTeam);
 		kTeam.init(eTeam);
 	}
+	Log40x23("InitPlayers: team initialization complete");
 
 	for(iI = 0; iI < REALLY_MAX_PLAYERS; iI++)
 	{
@@ -585,16 +630,28 @@ bool CvGame::InitPlayers()
 			SlotStatus eStatus = CvPreGame::slotStatus(eLoopPlayer);
 			if(eStatus == SS_TAKEN || eStatus == SS_COMPUTER || eStatus == SS_OBSERVER)
 			{
-				CvCivilizationInfo* pCivilizationInfo = GC.getCivilizationInfo(CvPreGame::civilization(eLoopPlayer));
+				const CivilizationTypes eCiv = CvPreGame::civilization(eLoopPlayer);
+				CvCivilizationInfo* pCivilizationInfo = GC.getCivilizationInfo(eCiv);
+				if(pCivilizationInfo == NULL)
+				{
+					Log40x23("InitPlayers: NULL major civ info player=%d civ=%d status=%d", iI, (int)eCiv, (int)eStatus);
+					return false;
+				}
 				aePlayerColors[iI] = ((PlayerColorTypes)(pCivilizationInfo->getDefaultPlayerColor()));
 			}
 		}
 	}
+	Log40x23("InitPlayers: major player colors complete");
 
 	CivilizationTypes eBarbCiv = (CivilizationTypes)GC.getBARBARIAN_CIVILIZATION();
 	CivilizationTypes eMinorCiv = (CivilizationTypes)GC.getMINOR_CIVILIZATION();
 
 	CvCivilizationInfo* pBarbarianCivilizationInfo = GC.getCivilizationInfo(eBarbCiv);
+	if(pBarbarianCivilizationInfo == NULL)
+	{
+		Log40x23("InitPlayers: NULL barbarian civ info civ=%d", (int)eBarbCiv);
+		return false;
+	}
 	int barbarianPlayerColor = pBarbarianCivilizationInfo->getDefaultPlayerColor();
 
 	const int iNumPlayerColorInfos = GC.GetNumPlayerColorInfos();
@@ -633,6 +690,7 @@ bool CvGame::InitPlayers()
 			}
 		}
 	}
+	Log40x23("InitPlayers: major color conflict resolution complete playerColors=%d", iNumPlayerColorInfos);
 
 	int iNumMinors = CvPreGame::numMinorCivs();
 
@@ -675,8 +733,10 @@ bool CvGame::InitPlayers()
 	};
 
 	const int iAllowedMinorCivCount = sizeof(aszAllowedMinorCivTypes) / sizeof(aszAllowedMinorCivTypes[0]);
+	Log40x23("InitPlayers: whitelist count=%d configured minor capacity=%d", iAllowedMinorCivCount, MAX_MINOR_CIVS);
 	if(iAllowedMinorCivCount != MAX_MINOR_CIVS)
 	{
+		Log40x23("InitPlayers: whitelist/capacity mismatch");
 		CvAssertMsg(false, "The configured minor-civ pool size does not match MAX_MINOR_CIVS.");
 		return false;
 	}
@@ -690,6 +750,7 @@ bool CvGame::InitPlayers()
 		if(iMinorCivType < 0 || iMinorCivType >= GC.getNumMinorCivInfos()
 			|| GC.getMinorCivInfo((MinorCivTypes)iMinorCivType) == NULL)
 		{
+			Log40x23("InitPlayers: missing city-state type %s resolved=%d infoCount=%d", aszAllowedMinorCivTypes[iMinor], iMinorCivType, GC.getNumMinorCivInfos());
 			CvAssertMsg(false, "A required city-state type from the configured 40+23 pool is missing.");
 			return false;
 		}
@@ -705,6 +766,7 @@ bool CvGame::InitPlayers()
 
 		aeMinorCivPool.push_back((MinorCivTypes)iMinorCivType);
 	}
+	Log40x23("InitPlayers: all configured city-state infos resolved");
 
 	// Fisher-Yates shuffle using the synchronized game RNG.
 	for(int iMinor = iAllowedMinorCivCount - 1; iMinor > 0; --iMinor)
@@ -725,6 +787,7 @@ bool CvGame::InitPlayers()
 	// Capacity is 23 and this build always activates the complete configured pool.
 	iNumMinors = MAX_MINOR_CIVS;
 	CvPreGame::setNumMinorCivs(iNumMinors);
+	Log40x23("InitPlayers: pregame minor types assigned offset=%d count=%d", iPreGameMinorOffset, iNumMinors);
 #endif
 
 	PlayerTypes eMinorPlayer;
@@ -766,10 +829,19 @@ bool CvGame::InitPlayers()
 			if(iI < MAX_MAJOR_CIVS + iNumMinors)
 			{
 #if defined(MOD_GLOBAL_MAX_MAJOR_CIVS)
-				CvMinorCivInfo* pMinorCivInfo = GC.getMinorCivInfo(CvPreGame::minorCivType((PlayerTypes) (eMinorPlayer + (MAX_PREGAME_MAJOR_CIVS - MAX_MAJOR_CIVS))));
+				const PlayerTypes ePreGameMinorSlot = (PlayerTypes)(eMinorPlayer + (MAX_PREGAME_MAJOR_CIVS - MAX_MAJOR_CIVS));
+				const MinorCivTypes eMinorCivType = CvPreGame::minorCivType(ePreGameMinorSlot);
+				CvMinorCivInfo* pMinorCivInfo = GC.getMinorCivInfo(eMinorCivType);
 #else
-				CvMinorCivInfo* pMinorCivInfo = GC.getMinorCivInfo(CvPreGame::minorCivType(eMinorPlayer));
+				const PlayerTypes ePreGameMinorSlot = eMinorPlayer;
+				const MinorCivTypes eMinorCivType = CvPreGame::minorCivType(ePreGameMinorSlot);
+				CvMinorCivInfo* pMinorCivInfo = GC.getMinorCivInfo(eMinorCivType);
 #endif
+				if(pMinorCivInfo == NULL)
+				{
+					Log40x23("InitPlayers: NULL city-state info player=%d pregameSlot=%d minorType=%d numMinorInfos=%d", (int)eMinorPlayer, (int)ePreGameMinorSlot, (int)eMinorCivType, GC.getNumMinorCivInfos());
+					return false;
+				}
 
 				CvPreGame::setSlotStatus(eMinorPlayer, SS_COMPUTER);
 				CvPreGame::setNetID(eMinorPlayer, -1);
@@ -781,14 +853,18 @@ bool CvGame::InitPlayers()
 			}
 		}
 	}
+	Log40x23("InitPlayers: player slots configured; beginning CvPlayerAI::init loop");
 
 	for(iI = 0; iI < MAX_PLAYERS; iI++)
 	{
 		const PlayerTypes ePlayer = static_cast<PlayerTypes>(iI);
 		CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
-
+		if(iI < MAX_MAJOR_CIVS || iI >= MAX_MAJOR_CIVS)
+			Log40x23("InitPlayers: CvPlayerAI::init begin player=%d slotStatus=%d minor=%d", iI, (int)CvPreGame::slotStatus(ePlayer), CvPreGame::isMinorCiv(ePlayer) ? 1 : 0);
 		kPlayer.init(ePlayer);
+		Log40x23("InitPlayers: CvPlayerAI::init complete player=%d", iI);
 	}
+	Log40x23("InitPlayers: SUCCESS");
 	return true;
 }
 
