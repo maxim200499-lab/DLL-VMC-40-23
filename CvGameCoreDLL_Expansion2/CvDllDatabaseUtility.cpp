@@ -442,17 +442,16 @@ bool CvDllDatabaseUtility::PrefetchGameData()
 		PrefetchCollection(GC.getGreatPersonInfo(), "GreatPersons");
 	}
 #endif
-	PrefetchCollection(GC.getTerrainInfo(), "Terrains");
-
 	// The DLL's unified-yield enums are compiled in, but some compatible mod
-	// sets do not load the matching VMC XML rows. Ensure the fixed enum slots
-	// exist before PrefetchCollection builds its ID-indexed vector.
+	// sets do not load the matching VMC XML rows. Insert any missing fixed IDs
+	// before terrain and yield arrays are cached from the Yields table.
 #if defined(MOD_API_UNIFIED_YIELDS_TOURISM)
 	EnsureYieldInfoRow((int)YIELD_TOURISM, "YIELD_TOURISM", "TXT_KEY_YIELD_TOURISM");
 #endif
 #if defined(MOD_API_UNIFIED_YIELDS_GOLDEN_AGE)
 	EnsureYieldInfoRow((int)YIELD_GOLDEN_AGE_POINTS, "YIELD_GOLDEN_AGE_POINTS", "TXT_KEY_YIELD_GOLDEN_AGE_POINTS");
 #endif
+	PrefetchCollection(GC.getTerrainInfo(), "Terrains");
 	PrefetchCollection(GC.getYieldInfo(), "Yields");
 
 	//Units
