@@ -34,8 +34,13 @@ jobs:
           Write-Host "MSBuild: $msbuild"
           if (!(Test-Path $cl)) { throw "VC9 compiler was not installed." }
           if (!(Test-Path $msbuild)) { throw "MSBuild was not found." }
-          & $cl /Bv
-          if ($LASTEXITCODE -ne 0) { throw "VC9 compiler verification failed." }
+          $smokeSource = Join-Path $env:RUNNER_TEMP "vc9-smoke.cpp"
+          $smokeObject = Join-Path $env:RUNNER_TEMP "vc9-smoke.obj"
+          Set-Content -Path $smokeSource -Value "int vc9_smoke_test() { return 0; }" -Encoding ascii
+          & $cl /nologo /c $smokeSource "/Fo$smokeObject"
+          if ($LASTEXITCODE -ne 0) { throw "VC9 smoke compilation failed." }
+          if (!(Test-Path $smokeObject)) { throw "VC9 did not produce the smoke-test object file." }
+          Write-Host "VC9 smoke compilation succeeded: $smokeObject"
 
       - name: Rebuild DLL-VMC solution with VC9 SP1
         shell: pwsh
