@@ -1,5 +1,5 @@
 /*	-------------------------------------------------------------------------------------------------------
-	© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
+	Â© 1991-2012 Take-Two Interactive Software and its subsidiaries.  Developed by Firaxis Games.  
 	Sid Meier's Civilization V, Civ, Civilization, 2K Games, Firaxis Games, Take-Two Interactive Software 
 	and their respective logos are all trademarks of Take-Two interactive Software, Inc.  
 	All other marks and trademarks are the property of their respective owners.  
@@ -29,6 +29,23 @@ typedef struct tagMSG* LPMSG;
 
 // must be included after all other headers
 #include "LintFree.h"
+
+#include <stdarg.h>
+
+// Temporary diagnostics for tracing 40+23 map area initialization.
+static void Log40x23Map(const char* szFormat, ...)
+{
+	FILogFile* pLog = LOGFILEMGR.GetLog("40-23-init.log", FILogFile::kDontTimeStamp);
+	if(pLog == NULL)
+		return;
+
+	char szMessage[768];
+	va_list args;
+	va_start(args, szFormat);
+	vsprintf_s(szMessage, sizeof(szMessage), szFormat, args);
+	va_end(args);
+	pLog->Msg("%s", szMessage);
+}
 
 //////////////////////////////////////////////////////////////////////////////
 // CvLandmass
@@ -1308,21 +1325,35 @@ CvArea* CvMap::nextArea(int* pIterIdx, bool bRev)
 //	--------------------------------------------------------------------------------
 void CvMap::recalculateAreas()
 {
-	int iI;
-
+	Log40x23Map("CvMap::recalculateAreas entered map=%p", this);
 	int iNumPlots = numPlots();
-	for(iI = 0; iI < iNumPlots; iI++)
+	Log40x23Map("CvMap::recalculateAreas clearing plot areas count=%d", iNumPlots);
+
+	for(int iI = 0; iI < iNumPlots; iI++)
 	{
-		plotByIndexUnchecked(iI)->setArea(FFreeList::INVALID_INDEX);
+		if((iI % 250) == 0)
+			Log40x23Map("CvMap::recalculateAreas clear progress plot=%d/%d", iI, iNumPlots);
+		CvPlot* pPlot = plotByIndexUnchecked(iI);
+		if(pPlot == NULL)
+		{
+			Log40x23Map("CvMap::recalculateAreas NULL plot at index=%d", iI);
+			continue;
+		}
+		if(iI < 8)
+			Log40x23Map("CvMap::recalculateAreas clearing plot=%d oldArea=%d oldLandmass=%d", iI, pPlot->getArea(), pPlot->getLandmass());
+		pPlot->setArea(FFreeList::INVALID_INDEX);
+		if(iI < 8)
+			Log40x23Map("CvMap::recalculateAreas cleared plot=%d", iI);
 	}
 
+	Log40x23Map("CvMap::recalculateAreas plot-area clearing complete; removing old areas");
 	m_areas.RemoveAll();
-
+	Log40x23Map("CvMap::recalculateAreas old areas removed; calculateAreas begin");
 	calculateAreas();
-
+	Log40x23Map("CvMap::recalculateAreas calculateAreas complete; recalculateLandmasses begin");
 	recalculateLandmasses();
+	Log40x23Map("CvMap::recalculateAreas SUCCESS");
 }
-
 
 //	--------------------------------------------------------------------------------
 int CvMap::calculateInfluenceDistance(CvPlot* pSource, CvPlot* pDest, int iMaxRange, bool bCorrectButSlower)
@@ -1490,13 +1521,17 @@ void CvMap::rebuild(int iGridW, int iGridH, int iTopLatitude, int iBottomLatitud
 
 void CvMap::calculateAreas()
 {
+	Log40x23Map("CvMap::calculateAreas entered plots=%d", numPlots());
 	CvPlot* pLoopPlot;
 	CvArea* pArea;
 	int iArea;
 	int iI;
+	int iNumNewAreas = 0;
 
 	for(iI = 0; iI < numPlots(); iI++)
 	{
+		if((iI % 250) == 0)
+			Log40x23Map("CvMap::calculateAreas progress plot=%d/%d newAreas=%d", iI, numPlots(), iNumNewAreas);
 		pLoopPlot = plotByIndexUnchecked(iI);
 		CvAssertMsg(pLoopPlot != NULL, "LoopPlot is not assigned a valid value");
 
@@ -1504,16 +1539,24 @@ void CvMap::calculateAreas()
 
 		if(pLoopPlot->getArea() == FFreeList::INVALID_INDEX)
 		{
+			Log40x23Map("CvMap::calculateAreas new area begin plot=%d x=%d y=%d water=%d", iI, pLoopPlot->getX(), pLoopPlot->getY(), pLoopPlot->isWater() ? 1 : 0);
 			pArea = addArea();
+			if(pArea == NULL)
+			{
+				Log40x23Map("CvMap::calculateAreas addArea returned NULL plot=%d", iI);
+				return;
+			}
+			Log40x23Map("CvMap::calculateAreas addArea complete plot=%d areaId=%d", iI, pArea->GetID());
 			pArea->init(pArea->GetID(), pLoopPlot->isWater());
+			Log40x23Map("CvMap::calculateAreas area init complete plot=%d areaId=%d", iI, pArea->GetID());
 
 			pArea->SetMountains(pLoopPlot->isMountain());
-
 			iArea = pArea->GetID();
-
 			pLoopPlot->setArea(iArea);
+			Log40x23Map("CvMap::calculateAreas start flood fill plot=%d areaId=%d", iI, iArea);
 
 			GC.getAreaFinder().GeneratePath(pLoopPlot->getX(), pLoopPlot->getY(), -1, -1, iArea);
+			Log40x23Map("CvMap::calculateAreas flood fill complete plot=%d areaId=%d", iI, iArea);
 
 			CvAreaBoundaries boundaries;
 			boundaries.m_iEastEdge = pLoopPlot->getX();
@@ -1521,37 +1564,36 @@ void CvMap::calculateAreas()
 			boundaries.m_iNorthEdge = pLoopPlot->getY();
 			boundaries.m_iSouthEdge = pLoopPlot->getY();
 			pArea->setAreaBoundaries(boundaries);
+			iNumNewAreas++;
 		}
 
-		// Update area boundaries if they've grown
 		else
 		{
 			int iX, iY;
-			CvAreaBoundaries boundaries = getArea(pLoopPlot->getArea())->getAreaBoundaries();
+			CvArea* pExistingArea = getArea(pLoopPlot->getArea());
+			if(pExistingArea == NULL)
+			{
+				Log40x23Map("CvMap::calculateAreas invalid area pointer plot=%d areaId=%d", iI, pLoopPlot->getArea());
+				continue;
+			}
+			CvAreaBoundaries boundaries = pExistingArea->getAreaBoundaries();
 			iX = pLoopPlot->getX();
 			iY = pLoopPlot->getY();
 
 			if(iX < boundaries.m_iWestEdge)
-			{
 				boundaries.m_iWestEdge = iX;
-			}
 			else if(iX > boundaries.m_iEastEdge)
-			{
 				boundaries.m_iEastEdge = iX;
-			}
 			else if(iY < boundaries.m_iSouthEdge)
-			{
 				boundaries.m_iSouthEdge = iY;
-			}
 			else if(iY > boundaries.m_iNorthEdge)
-			{
 				boundaries.m_iNorthEdge = iY;
-			}
-			getArea(pLoopPlot->getArea())->setAreaBoundaries(boundaries);
+
+			pExistingArea->setAreaBoundaries(boundaries);
 		}
 	}
+	Log40x23Map("CvMap::calculateAreas SUCCESS newAreas=%d", iNumNewAreas);
 }
-
 
 //	--------------------------------------------------------------------------------
 /// How many Natural Wonders are there in the world?
@@ -2131,53 +2173,67 @@ CvLandmass* CvMap::nextLandmass(int* pIterIdx, bool bRev)
 //	--------------------------------------------------------------------------------
 void CvMap::recalculateLandmasses()
 {
+	Log40x23Map("CvMap::recalculateLandmasses entered");
 	int iNumPlots = numPlots();
+	Log40x23Map("CvMap::recalculateLandmasses clearing plots=%d", iNumPlots);
 	for(int iI = 0; iI < iNumPlots; iI++)
 	{
+		if((iI % 1000) == 0)
+			Log40x23Map("CvMap::recalculateLandmasses clear progress plot=%d/%d", iI, iNumPlots);
 		plotByIndexUnchecked(iI)->setLandmass(FFreeList::INVALID_INDEX);
 	}
 
+	Log40x23Map("CvMap::recalculateLandmasses plot clearing complete; RemoveAll begin");
 	m_landmasses.RemoveAll();
-
+	Log40x23Map("CvMap::recalculateLandmasses RemoveAll complete; calculateLandmasses begin");
 	calculateLandmasses();
+	Log40x23Map("CvMap::recalculateLandmasses SUCCESS");
 }
 
 //	--------------------------------------------------------------------------------
 void CvMap::calculateLandmasses()
 {
+	Log40x23Map("CvMap::calculateLandmasses entered plots=%d", numPlots());
 	CvPlot* pLoopPlot;
 	CvLandmass* pLandmass;
 	int iLandmassID;
+	int iNumNewLandmasses = 0;
 
 	CvAStar& thePathfinder = GC.getAreaFinder();
+	Log40x23Map("CvMap::calculateLandmasses obtained area pathfinder=%p", &thePathfinder);
 
-	// change the area pathfinder to use these funcs instead
 	thePathfinder.SetValidFunc(LandmassValid);
 	thePathfinder.SetNotifyListFunc(JoinLandmass);
+	Log40x23Map("CvMap::calculateLandmasses pathfinder callbacks configured");
 
 	for(int iI = 0; iI < numPlots(); iI++)
 	{
+		if((iI % 1000) == 0)
+			Log40x23Map("CvMap::calculateLandmasses progress plot=%d/%d newLandmasses=%d", iI, numPlots(), iNumNewLandmasses);
 		pLoopPlot = plotByIndexUnchecked(iI);
 		if(pLoopPlot->getLandmass() == FFreeList::INVALID_INDEX)
 		{
+			Log40x23Map("CvMap::calculateLandmasses new landmass begin plot=%d x=%d y=%d water=%d", iI, pLoopPlot->getX(), pLoopPlot->getY(), pLoopPlot->isWater() ? 1 : 0);
 			pLandmass = addLandmass();
+			if(pLandmass == NULL)
+			{
+				Log40x23Map("CvMap::calculateLandmasses addLandmass returned NULL plot=%d", iI);
+				return;
+			}
 			pLandmass->init(pLandmass->GetID(), pLoopPlot->isWater());
-
 			iLandmassID = pLandmass->GetID();
-
 			pLoopPlot->setLandmass(iLandmassID);
-
+			Log40x23Map("CvMap::calculateLandmasses flood fill begin plot=%d landmassId=%d", iI, iLandmassID);
 			thePathfinder.GeneratePath(pLoopPlot->getX(), pLoopPlot->getY(), -1, -1, iLandmassID);
+			Log40x23Map("CvMap::calculateLandmasses flood fill complete plot=%d landmassId=%d", iI, iLandmassID);
+			iNumNewLandmasses++;
 		}
 	}
 	thePathfinder.SetValidFunc(AreaValid);
 	thePathfinder.SetNotifyListFunc(JoinArea);
-
-	// KWG: Rebuild the yields here.  Yes, this is called during the landmass rebuild process if the landmass' 'lake' field changes, but
-	//      there is a problem with that. The yield bonus for a lake is dependent on the proximity to a plot that is a lake, and not the general landmass
-	//		'lake' flag.  During recalculation, a neighboring plot's 'lake' flag may not be set yet because it is in a landmass that has yet to be calculated
-	//		resulting in the wrong yield being applied to a plot.
+	Log40x23Map("CvMap::calculateLandmasses callbacks restored; updateYield begin");
 	updateYield();
+	Log40x23Map("CvMap::calculateLandmasses SUCCESS newLandmasses=%d", iNumNewLandmasses);
 }
 
 //	---------------------------------------------------------------------------
