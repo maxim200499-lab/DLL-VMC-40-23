@@ -7864,6 +7864,11 @@ int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnor
 	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield yield info lookup begin yield=%d", (int)eYield);
 	const CvYieldInfo* pYieldInfo = GC.getYieldInfo(eYield);
 	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield yield info lookup complete yield=%d info=%p", (int)eYield, pYieldInfo);
+	if(pYieldInfo == NULL)
+	{
+		Log40x23Plot("CvPlot::calculateNatureYield missing YieldInfo index=%d; treating unsupported optional yield as zero", (int)eYield);
+		return 0;
+	}
 	const CvYieldInfo& kYield = *pYieldInfo;
 
 	if(bTraceYield) Log40x23Plot("CvPlot::calculateNatureYield getWorkingCity begin yield=%d", (int)eYield);
@@ -8330,6 +8335,11 @@ int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)
 	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield yield info lookup begin yield=%d", (int)eYield);
 	const CvYieldInfo* pYieldInfo = GC.getYieldInfo(eYield);
 	if(bTraceYield) Log40x23Plot("CvPlot::calculateYield yield info lookup complete yield=%d info=%p", (int)eYield, pYieldInfo);
+	if(pYieldInfo == NULL)
+	{
+		Log40x23Plot("CvPlot::calculateYield missing YieldInfo index=%d; treating unsupported optional yield as zero", (int)eYield);
+		return 0;
+	}
 	const CvYieldInfo& kYield = *pYieldInfo;
 
 	if(bDisplay && GC.getGame().isDebugMode())
